@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>特教教材快速入口</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-accent" aria-hidden="true"></div>
+      <div class="wrap header-layout">
+        <div>
+          <p class="eyebrow">優質特教網教材索引</p>
+          <h1>特教教材快速入口</h1>
+          <p class="lead">依學生階段、特殊需求領域與向度快速收斂教材，建立搜尋標籤，直接預覽、開啟原站詳情或下載檔案。</p>
+        </div>
+        <div class="source-panel" aria-label="資料來源">
+          <span>資料來源</span>
+          <a href="https://sencir.spc.ntnu.edu.tw/GoWeb/include/index.php?Page=6-5-3-1" target="_blank" rel="noopener noreferrer">優質特教網 108 課綱教材</a>
+          <small id="updatedAt">索引更新中</small>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap app-shell">
+      <aside class="filter-panel" aria-label="快速篩選">
+        <section class="filter-block">
+          <div class="block-heading">
+            <span class="step-mark">1</span>
+            <h2>學生階段</h2>
+          </div>
+          <div id="stageOptions" class="option-grid stage-grid"></div>
+          <p id="stageHint" class="hint"></p>
+        </section>
+
+        <section class="filter-block">
+          <div class="block-heading">
+            <span class="step-mark">2</span>
+            <h2>科目／項目</h2>
+          </div>
+          <div id="subjectOptions" class="option-grid"></div>
+        </section>
+
+        <section class="filter-block">
+          <div class="block-heading">
+            <span class="step-mark">3</span>
+            <h2>向度</h2>
+          </div>
+          <div id="dimensionOptions" class="chip-grid"></div>
+        </section>
+
+        <section class="filter-block compact">
+          <label class="search-label" for="keywordSearch">關鍵字</label>
+          <input id="keywordSearch" type="search" placeholder="輸入單元、議題或編製者">
+        </section>
+
+        <button id="resetButton" class="ghost-button" type="button">清除篩選</button>
+      </aside>
+
+      <section class="result-panel" aria-live="polite">
+        <div class="toolbar">
+          <div>
+            <p class="eyebrow">主題單元</p>
+            <h2 id="resultTitle">載入教材中</h2>
+            <p id="resultMeta" class="meta-line"></p>
+          </div>
+          <div class="toolbar-actions">
+            <label for="sortSelect">排序</label>
+            <select id="sortSelect">
+              <option value="relevance">最符合</option>
+              <option value="newest">原站順序</option>
+              <option value="title">單元名稱</option>
+              <option value="stage">學習階段</option>
+            </select>
+            <a id="sourceSearchLink" class="source-link" href="https://sencir.spc.ntnu.edu.tw/GoWeb/include/index.php?Page=6-5-3-1" target="_blank" rel="noopener noreferrer">原站篩選</a>
+          </div>
+        </div>
+
+        <div id="activeTrail" class="active-trail"></div>
+        <div class="tag-workbench" aria-label="搜尋標籤">
+          <div class="tag-workbench-head">
+            <div>
+              <p class="eyebrow">搜尋標籤</p>
+              <h3>常用標籤</h3>
+            </div>
+            <form id="tagForm" class="tag-form">
+              <label class="search-label" for="tagInput">自訂標籤</label>
+              <input id="tagInput" type="search" placeholder="例：生命教育">
+              <button class="ghost-button" type="submit">加入</button>
+            </form>
+          </div>
+          <div id="tagSuggestions" class="tag-suggestions"></div>
+        </div>
+        <div id="statsGrid" class="stats-grid"></div>
+        <div id="resultsList" class="results-list"></div>
+      </section>
+    </main>
+
+    <script src="materials.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
