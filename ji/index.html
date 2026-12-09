@@ -78,6 +78,11 @@ main{max-width:1100px;margin:0 auto;padding:24px 28px 40px}
 .logt th:nth-child(-n+5),.logt td:nth-child(2),.logt td:nth-child(4),.logt td:nth-child(5){white-space:nowrap}
 .logt td.wr{font-size:15px;color:var(--soft);line-height:1.5}
 .note{color:var(--soft);font-size:15px}
+.lockbox{max-width:440px;margin:40px auto;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:30px 32px;text-align:center}
+.lockbox h2{margin:0 0 8px;font-size:30px}
+.lockbox input{display:block;width:100%;font:inherit;font-size:22px;padding:10px 14px;margin:12px 0;border:2px solid var(--line);border-radius:10px;background:#fff;text-align:center}
+.err{color:var(--red);min-height:26px;font-size:17px}
+.linkbtn{margin-top:14px;background:none;border:none;color:var(--soft);text-decoration:underline;font-size:15px}
 /* result */
 .result{text-align:center;padding:30px 0}
 .result h2{font-size:40px;margin:0 0 10px}
@@ -122,12 +127,28 @@ main{max-width:1100px;margin:0 auto;padding:24px 28px 40px}
     </div>
   </section>
 
+  <section id="lock" class="hidden">
+    <div class="lockbox">
+      <h2 id="lockTitle">🔒 學習紀錄</h2>
+      <p id="lockMsg" class="note"></p>
+      <input type="password" id="pw1" placeholder="請輸入密碼" autocomplete="off">
+      <input type="password" id="pw2" placeholder="再輸入一次密碼" autocomplete="off" class="hidden">
+      <div id="lockErr" class="err"></div>
+      <div class="bar" style="justify-content:center">
+        <button class="btn ghost" id="lockCancel">取消</button>
+        <button class="btn" id="lockOk">確定</button>
+      </div>
+      <button class="linkbtn" id="forgot">忘記密碼？</button>
+    </div>
+  </section>
+
   <section id="logv" class="hidden">
     <div class="loghead"><h2>📒 學習紀錄</h2>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <select id="logFilter"><option value="">全部學生</option></select>
         <button class="btn ghost small" id="csv">下載 Excel（CSV）</button>
         <button class="btn ghost small" id="clearLog">清除紀錄</button>
+        <button class="btn ghost small" id="chgPw">變更密碼</button>
         <button class="btn small" id="logBack">回關卡選單</button>
       </div></div>
     <div id="summary" class="summary"></div>
@@ -262,7 +283,7 @@ function renderHome(){
     ${last?`<span class="done">上次 ${last.right}/${last.total}</span>`:''}</button>`}).join('');
   document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>start(+b.dataset.i));
 }
-function show(id){ ['home','play','result','logv'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id)); }
+function show(id){ ['home','play','result','logv','lock'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id)); }
 
 function start(i){
   cur = LEVELS[i]; order = shuffle(cur.qs); idx = 0; log = []; t0 = Date.now();
@@ -352,7 +373,46 @@ function renderLog(){
     <td class="wr">${r.wrong.length? r.wrong.map(w=>`${w.q} → <b>${w.a}</b>（選：${w.v}）`).join('<br>') : '全對 👍'}</td></tr>`).join('')
     : '<tr><td colspan="6">目前沒有紀錄</td></tr>';
 }
-$('#openLog').onclick = ()=>{ leavePlay(); renderLog(); show('logv'); };
+// ---------- 密碼鎖 ----------
+async function hash(t){
+  try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ji::'+t));
+    return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+  catch(e){ let h=0; for(const c of 'ji::'+t){ h=(h*31+c.charCodeAt(0))|0 } return 'f'+h; }
+}
+let lockMode = 'enter', forgotArm = false;
+function openLock(mode){
+  lockMode = mode; forgotArm = false;
+  $('#pw1').value=''; $('#pw2').value=''; $('#lockErr').textContent='';
+  $('#forgot').textContent='忘記密碼？';
+  const setup = mode!=='enter';
+  $('#pw2').classList.toggle('hidden', !setup);
+  $('#forgot').classList.toggle('hidden', setup);
+  $('#lockTitle').textContent = mode==='enter' ? '🔒 學習紀錄' : mode==='new' ? '🔐 設定紀錄密碼' : '🔐 變更密碼';
+  $('#lockMsg').textContent = mode==='enter' ? '請輸入老師密碼才能查看紀錄。'
+    : mode==='new' ? '第一次使用，請先設定一組密碼（至少 4 個字），之後查看紀錄都要輸入。' : '請輸入新的密碼兩次。';
+  show('lock'); setTimeout(()=>$('#pw1').focus(),50);
+}
+async function lockSubmit(){
+  const a = $('#pw1').value, b = $('#pw2').value;
+  if(lockMode==='enter'){
+    if(await hash(a) === store.get('pw','')){ renderLog(); show('logv'); }
+    else { $('#lockErr').textContent='密碼不對，請再試一次。'; $('#pw1').select(); }
+    return;
+  }
+  if(a.length<4) return $('#lockErr').textContent='密碼至少要 4 個字。';
+  if(a!==b) return $('#lockErr').textContent='兩次輸入的密碼不一樣。';
+  store.set('pw', await hash(a));
+  renderLog(); show('logv');
+}
+$('#lockOk').onclick = lockSubmit;
+[$('#pw1'),$('#pw2')].forEach(i=>i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); lockSubmit(); } }));
+$('#lockCancel').onclick = ()=>{ renderHome(); show('home'); };
+$('#forgot').onclick = ()=>{
+  if(!forgotArm){ forgotArm=true; $('#forgot').textContent='忘記密碼只能清除全部紀錄並重設密碼，確定請再按一次'; return; }
+  logs=[]; store.set('logs',logs); store.set('pw',''); openLock('new');
+};
+$('#chgPw').onclick = ()=>openLock('change');
+$('#openLog').onclick = ()=>{ leavePlay(); openLock(store.get('pw','') ? 'enter' : 'new'); };
 $('#logBack').onclick = ()=>{ renderHome(); show('home'); };
 $('#logFilter').onchange = renderLog;
 let clearArm = false;
