@@ -63,6 +63,21 @@ main{max-width:1100px;margin:0 auto;padding:24px 28px 40px}
 .btn.ghost{background:transparent;color:var(--ink)}
 .progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
 .progress i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.who{display:flex;gap:14px;align-items:center;font-size:18px}
+.who input{font:inherit;font-size:20px;border:2px solid var(--line);border-radius:10px;padding:6px 12px;width:160px;background:var(--card)}
+.btn.small{padding:8px 16px;font-size:17px}
+.loghead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.loghead h2{margin:0;font-size:30px}
+.loghead select{font:inherit;font-size:17px;padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--card)}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.summary div{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 16px;font-size:17px}
+.summary b{display:block;font-size:20px;margin-bottom:4px}
+.logt{width:100%;border-collapse:collapse;background:var(--card);font-size:17px}
+.logt th,.logt td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.logt th{background:#efe6d6}
+.logt th:nth-child(-n+5),.logt td:nth-child(2),.logt td:nth-child(4),.logt td:nth-child(5){white-space:nowrap}
+.logt td.wr{font-size:15px;color:var(--soft);line-height:1.5}
+.note{color:var(--soft);font-size:15px}
 /* result */
 .result{text-align:center;padding:30px 0}
 .result h2{font-size:40px;margin:0 0 10px}
@@ -75,26 +90,25 @@ main{max-width:1100px;margin:0 auto;padding:24px 28px 40px}
 <body>
 <header>
   <div class="brand"><h1>〈髻〉課堂闖關</h1><span>琦君｜高一國文 第九課</span></div>
-  <div class="scores">
-    <div class="team A on" id="tA"><input value="紅隊" aria-label="紅隊名稱"><button class="adj" data-t="A" data-d="-1">−</button><b id="sA">0</b><button class="adj" data-t="A" data-d="1">＋</button></div>
-    <div class="team B" id="tB"><input value="藍隊" aria-label="藍隊名稱"><button class="adj" data-t="B" data-d="-1">−</button><b id="sB">0</b><button class="adj" data-t="B" data-d="1">＋</button></div>
+  <div class="who">
+    <label>學生 <input id="stu" placeholder="輸入姓名" aria-label="學生姓名"></label>
+    <button class="btn ghost small" id="openLog">📒 學習紀錄</button>
   </div>
 </header>
 
 <main>
   <section id="home">
-    <p class="intro">選一個關卡開始。兩隊輪流作答，答對加 1 分；分數旁的＋／−可以手動調整。</p>
+    <p class="intro">選一個關卡開始。每次玩完一關，成績會自動記在「學習紀錄」。</p>
     <div class="levels" id="levels"></div>
     <div class="opts-row">
       <label><input type="checkbox" id="optTimer" checked> 每題計時</label>
       <label>秒數 <select id="optSec"><option>15</option><option selected>20</option><option>30</option><option>45</option></select></label>
-      <label><input type="checkbox" id="optTurn" checked> 兩隊輪流作答</label>
-      <button class="btn ghost" id="resetAll">分數歸零</button>
+
     </div>
   </section>
 
   <section id="play" class="hidden">
-    <div class="qtop"><span id="qInfo"></span><span class="turn" id="turn"></span><span class="timer" id="timer"></span></div>
+    <div class="qtop"><span id="qInfo"></span><span class="turn" id="live"></span><span class="timer" id="timer"></span></div>
     <div class="progress"><i id="prog"></i></div>
     <div class="qcard"><span class="tag" id="qTag"></span><div class="q" id="qText"></div></div>
     <div class="choices" id="choices"></div>
@@ -106,6 +120,19 @@ main{max-width:1100px;margin:0 auto;padding:24px 28px 40px}
         <button class="btn" id="next">下一題 →</button>
       </div>
     </div>
+  </section>
+
+  <section id="logv" class="hidden">
+    <div class="loghead"><h2>📒 學習紀錄</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <select id="logFilter"><option value="">全部學生</option></select>
+        <button class="btn ghost small" id="csv">下載 Excel（CSV）</button>
+        <button class="btn ghost small" id="clearLog">清除紀錄</button>
+        <button class="btn small" id="logBack">回關卡選單</button>
+      </div></div>
+    <div id="summary" class="summary"></div>
+    <table class="logt"><thead><tr><th>日期時間</th><th>學生</th><th>關卡</th><th>答對</th><th>正確率</th><th>答錯的題目</th></tr></thead><tbody id="logBody"></tbody></table>
+    <p class="note">紀錄存在這台電腦的這個瀏覽器裡，換電腦或清除瀏覽器資料就會不見；需要留存時請按「下載 Excel」。</p>
   </section>
 
   <section id="result" class="hidden">
@@ -216,28 +243,33 @@ const LEVELS = [
 // ---------- 狀態 ----------
 const $ = s => document.querySelector(s);
 const store = { get(k,d){try{return JSON.parse(localStorage.getItem('ji_'+k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem('ji_'+k,JSON.stringify(v))}catch(e){}} };
-let score = store.get('score',{A:0,B:0});
-let doneLv = store.get('done',{});
-let cur = null, order = [], idx = 0, team = 'A', answered = false, timerId = null, left = 0, log = [];
+let logs = store.get('logs',[]);
+let cur = null, order = [], idx = 0, answered = false, timerId = null, left = 0, log = [], t0 = 0;
+$('#stu').value = store.get('stu','');
+$('#stu').addEventListener('input',()=>store.set('stu',$('#stu').value.trim()));
+const stu = () => $('#stu').value.trim() || '未填姓名';
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function renderScore(){ $('#sA').textContent=score.A; $('#sB').textContent=score.B; store.set('score',score);
-  $('#tA').classList.toggle('on',team==='A'); $('#tB').classList.toggle('on',team==='B'); }
-function teamName(t){ return document.querySelector('#t'+t+' input').value; }
+function pad(n){return String(n).padStart(2,'0')}
+function stamp(d){return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
 
 function renderHome(){
-  $('#levels').innerHTML = LEVELS.map((L,i)=>`<button class="lv" data-i="${i}">
+  $('#levels').innerHTML = LEVELS.map((L,i)=>{
+    const mine = logs.filter(r=>r.lv===L.name && r.stu===stu());
+    const last = mine[mine.length-1];
+    return `<button class="lv" data-i="${i}">
     <div class="no">第 ${i+1} 關・${L.qs.length} 題</div><h2>${L.name}</h2><p>${L.desc}</p>
-    ${doneLv[L.id]!=null?`<span class="done">✓ 已玩過</span>`:''}</button>`).join('');
+    ${last?`<span class="done">上次 ${last.right}/${last.total}</span>`:''}</button>`}).join('');
   document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>start(+b.dataset.i));
 }
-function show(id){ ['home','play','result'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id)); }
+function show(id){ ['home','play','result','logv'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id)); }
 
 function start(i){
-  cur = LEVELS[i]; order = shuffle(cur.qs); idx = 0; log = []; team = 'A';
+  cur = LEVELS[i]; order = shuffle(cur.qs); idx = 0; log = []; t0 = Date.now();
   show('play'); ask();
 }
 function fmt(q){ return q.replace(/\[(.+?)\]/g,'<em>$1</em>'); }
+function liveText(){ const r=log.filter(l=>l.ok).length; $('#live').textContent = `${stu()}　答對 ${r} / ${log.length}`; }
 function ask(){
   answered = false;
   const Q = order[idx];
@@ -251,9 +283,7 @@ function ask(){
   document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>pick(b));
   $('#fb').classList.add('hidden');
   $('#next').textContent = idx===order.length-1 ? '看結果 →' : '下一題 →';
-  $('#turn').textContent = $('#optTurn').checked ? `輪到：${teamName(team)}` : '';
-  $('#turn').style.color = team==='A'?'var(--a)':'var(--b)';
-  renderScore(); startTimer();
+  liveText(); startTimer();
 }
 function startTimer(){
   clearInterval(timerId); $('#timer').textContent='';
@@ -267,43 +297,90 @@ function finish(v){
   answered = true; clearInterval(timerId);
   const Q = order[idx], ok = v===Q.a;
   document.querySelectorAll('.ch').forEach(b=>{ b.disabled=true; if(b.dataset.v===Q.a) b.classList.add('right'); else if(b.dataset.v===v) b.classList.add('wrong'); });
-  if(ok){ score[team]++; }
-  log.push({q:Q.q.replace(/[\[\]]/g,''), a:Q.a, ok, v});
+  log.push({q:Q.q.replace(/[\[\]]/g,''), a:Q.a, ok, v: v==null ? (v===null?'時間到':'未作答') : v});
   const fb = $('#fb'); fb.classList.remove('hidden'); fb.className = 'feedback '+(ok?'ok':'no');
-  fb.innerHTML = (v===null? '⏰ 時間到！' : ok? `⭕ 答對了！${$('#optTurn').checked?teamName(team)+' +1':''}` : '❌ 再想想！') + `<br>正確答案：<b>${Q.a}</b>　${Q.x}`;
-  renderScore();
+  fb.innerHTML = (v===null? '⏰ 時間到！' : ok? '⭕ 答對了！' : v===undefined ? '📖 看答案' : '❌ 再想想！') + `<br>正確答案：<b>${Q.a}</b>　${Q.x}`;
+  liveText();
+}
+function saveRecord(partial){
+  if(!log.length) return;
+  const right = log.filter(l=>l.ok).length;
+  logs.push({ t: stamp(new Date()), stu: stu(), lv: cur.name, right, total: log.length, full: order.length, partial: !!partial,
+    sec: Math.round((Date.now()-t0)/1000), wrong: log.filter(l=>!l.ok).map(l=>({q:l.q,a:l.a,v:l.v})) });
+  store.set('logs',logs);
 }
 $('#reveal').onclick = ()=>{ if(!answered) finish(undefined); };
 $('#next').onclick = ()=>{
   if(!answered) finish(undefined);
-  if($('#optTurn').checked) team = team==='A'?'B':'A';
   idx++;
   if(idx>=order.length) return end();
   ask();
 };
 function end(){
-  clearInterval(timerId);
+  clearInterval(timerId); saveRecord(false);
   const right = log.filter(l=>l.ok).length;
-  doneLv[cur.id] = right; store.set('done',doneLv);
   $('#rTitle').textContent = `「${cur.name}」完成！`;
-  const lead = score.A===score.B ? '目前兩隊平手！' : `目前領先：${score.A>score.B?teamName('A'):teamName('B')}`;
-  $('#rText').textContent = `本關答對 ${right} / ${log.length} 題　｜　${teamName('A')} ${score.A} 分・${teamName('B')} ${score.B} 分　｜　${lead}`;
-  $('#rList').innerHTML = log.map(l=>`<li>${l.ok?'⭕':'❌'} ${l.q}　→　<b>${l.a}</b></li>`).join('');
+  const pct = Math.round(right/log.length*100);
+  const mine = logs.filter(r=>r.lv===cur.name && r.stu===stu() && !r.partial);
+  const prev = mine.length>1 ? mine[mine.length-2] : null;
+  let cmp = prev ? `　｜　上次 ${prev.right}/${prev.total}` + (right>prev.right?'，進步了！🎉':'') : '';
+  $('#rText').textContent = `${stu()} 答對 ${right} / ${log.length} 題（${pct}%）${cmp}　｜　已記錄`;
+  $('#rList').innerHTML = log.map(l=>`<li>${l.ok?'⭕':'❌'} ${l.q}　→　<b>${l.a}</b>${l.ok?'':`<span style="color:var(--soft)">（選了：${l.v}）</span>`}</li>`).join('');
   show('result');
 }
+function leavePlay(){ clearInterval(timerId); if(!$('#play').classList.contains('hidden') && log.length && log.length<order.length) saveRecord(true); }
 $('#again').onclick = ()=>start(LEVELS.indexOf(cur));
-$('#back').onclick = $('#toHome').onclick = ()=>{ clearInterval(timerId); renderHome(); show('home'); };
-$('#resetAll').onclick = ()=>{ score={A:0,B:0}; doneLv={}; store.set('done',doneLv); renderScore(); renderHome(); };
-document.querySelectorAll('.adj').forEach(b=>b.onclick=()=>{ score[b.dataset.t]=Math.max(0,score[b.dataset.t]+(+b.dataset.d)); renderScore(); });
-document.querySelectorAll('.team').forEach(t=>t.addEventListener('click',e=>{ if(e.target.tagName==='DIV'||e.target.tagName==='B'){ team=t.id==='tA'?'A':'B'; renderScore(); if(!$('#play').classList.contains('hidden')) $('#turn').textContent=`輪到：${teamName(team)}`, $('#turn').style.color=team==='A'?'var(--a)':'var(--b)'; } }));
+$('#back').onclick = $('#toHome').onclick = ()=>{ leavePlay(); renderHome(); show('home'); };
+
+// ---------- 學習紀錄 ----------
+function renderLog(){
+  const names = [...new Set(logs.map(r=>r.stu))];
+  const f = $('#logFilter'); const keep = f.value || (names.includes(stu())?stu():'');
+  f.innerHTML = '<option value="">全部學生</option>' + names.map(n=>`<option>${n}</option>`).join('');
+  f.value = names.includes(keep) ? keep : '';
+  const rows = logs.filter(r=>!f.value || r.stu===f.value);
+  $('#summary').innerHTML = LEVELS.map(L=>{
+    const rs = rows.filter(r=>r.lv===L.name && !r.partial);
+    if(!rs.length) return `<div><b>${L.name}</b>還沒玩過</div>`;
+    const best = Math.max(...rs.map(r=>Math.round(r.right/r.total*100)));
+    const last = rs[rs.length-1];
+    return `<div><b>${L.name}</b>玩了 ${rs.length} 次・最近 ${last.right}/${last.total}・最佳 ${best}%</div>`;
+  }).join('');
+  $('#logBody').innerHTML = rows.length ? rows.slice().reverse().map(r=>`<tr>
+    <td>${r.t}</td><td>${r.stu}</td><td>${r.lv}${r.partial?'<br><small>（中途離開，做了 '+r.total+'/'+r.full+' 題）</small>':''}</td>
+    <td>${r.right} / ${r.total}</td><td>${Math.round(r.right/r.total*100)}%</td>
+    <td class="wr">${r.wrong.length? r.wrong.map(w=>`${w.q} → <b>${w.a}</b>（選：${w.v}）`).join('<br>') : '全對 👍'}</td></tr>`).join('')
+    : '<tr><td colspan="6">目前沒有紀錄</td></tr>';
+}
+$('#openLog').onclick = ()=>{ leavePlay(); renderLog(); show('logv'); };
+$('#logBack').onclick = ()=>{ renderHome(); show('home'); };
+$('#logFilter').onchange = renderLog;
+let clearArm = false;
+$('#clearLog').onclick = ()=>{
+  if(!clearArm){ clearArm = true; $('#clearLog').textContent='再按一次確認清除'; setTimeout(()=>{clearArm=false;$('#clearLog').textContent='清除紀錄'},4000); return; }
+  const f = $('#logFilter').value; logs = f ? logs.filter(r=>r.stu!==f) : []; store.set('logs',logs);
+  clearArm=false; $('#clearLog').textContent='清除紀錄'; renderLog();
+};
+$('#csv').onclick = ()=>{
+  const f = $('#logFilter').value; const rows = logs.filter(r=>!f || r.stu===f);
+  const esc = v => `"${String(v).replace(/"/g,'""')}"`;
+  const lines = [['日期時間','學生','關卡','答對','作答題數','正確率','是否完成','用時(秒)','答錯的題目'].map(esc).join(',')];
+  rows.forEach(r=>lines.push([r.t,r.stu,r.lv,r.right,r.total,Math.round(r.right/r.total*100)+'%',r.partial?'中途離開':'完成',r.sec,
+    r.wrong.map(w=>`${w.q}→${w.a}（選：${w.v}）`).join('；')].map(esc).join(',')));
+  const blob = new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `髻_學習紀錄_${(f||'全部')}_${stamp(new Date()).slice(0,10).replace(/\//g,'')}.csv`; a.click();
+};
+
 document.addEventListener('keydown',e=>{
-  if($('#play').classList.contains('hidden')) return;
+  if($('#play').classList.contains('hidden') || e.target.tagName==='INPUT') return;
   const k = {a:0,b:1,c:2,d:3,'1':0,'2':1,'3':2,'4':3}[e.key.toLowerCase()];
   const bs = document.querySelectorAll('.ch');
   if(k!=null && bs[k] && !answered) pick(bs[k]);
   if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('#next').click(); }
 });
-renderScore(); renderHome();
+$('#stu').addEventListener('input',renderHome);
+renderHome();
 </script>
 </body>
 </html>
