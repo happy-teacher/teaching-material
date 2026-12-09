@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>〈髻〉課堂闖關</title>
+<style>
+:root{
+  --paper:#f6f0e4; --ink:#2b2420; --soft:#6b5d52; --line:#d9cdb8;
+  --red:#a8322d; --redbg:#f3dcd8; --green:#2f6b4a; --greenbg:#dcebe1;
+  --a:#a8322d; --b:#2c5b8a; --card:#fffaf1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU","BiauKai",serif;
+  background-image:radial-gradient(rgba(120,90,60,.06) 1px,transparent 1px);background-size:18px 18px}
+button{font-family:inherit;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:2px solid var(--ink)}
+.brand{display:flex;align-items:baseline;gap:14px}
+.brand h1{margin:0;font-size:34px;letter-spacing:.12em}
+.brand span{color:var(--soft);font-size:16px}
+.scores{display:flex;gap:14px}
+.team{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:6px 14px;background:var(--card);transition:.2s}
+.team.on{border-color:currentColor;box-shadow:0 0 0 3px rgba(0,0,0,.05)}
+.team.A{color:var(--a)}.team.B{color:var(--b)}
+.team b{font-size:30px;min-width:44px;text-align:center}
+.team input{width:90px;border:none;background:transparent;font:inherit;font-size:18px;color:inherit}
+.team .adj{border:1px solid currentColor;background:none;color:inherit;border-radius:6px;width:28px;height:28px;font-size:16px}
+main{max-width:1100px;margin:0 auto;padding:24px 28px 40px}
+.hidden{display:none!important}
+/* level select */
+.intro{color:var(--soft);font-size:19px;margin:6px 0 22px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.lv{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:22px;text-align:left;position:relative;transition:transform .12s}
+.lv:hover{transform:translateY(-3px)}
+.lv .no{font-size:15px;color:var(--soft);letter-spacing:.1em}
+.lv h2{margin:6px 0 8px;font-size:28px}
+.lv p{margin:0;color:var(--soft);font-size:16px}
+.lv .done{position:absolute;top:14px;right:16px;font-size:15px;color:var(--green)}
+.opts-row{margin-top:22px;display:flex;gap:18px;align-items:center;color:var(--soft);font-size:17px;flex-wrap:wrap}
+.opts-row label{display:flex;gap:6px;align-items:center}
+/* question */
+.qtop{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:18px}
+.timer{font-size:28px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.timer.low{color:var(--red)}
+.turn{font-weight:bold}
+.qcard{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:34px 36px;margin:16px 0 22px;min-height:170px}
+.qcard .tag{display:inline-block;border:1px solid var(--ink);border-radius:999px;padding:2px 12px;font-size:15px;margin-bottom:14px}
+.qcard .q{font-size:40px;line-height:1.5}
+.qcard .q em{font-style:normal;color:var(--red);border-bottom:3px solid var(--red)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ch{background:#fff;border:2px solid var(--line);border-radius:14px;padding:18px 22px;font-size:30px;text-align:left;display:flex;gap:16px;align-items:center;min-height:84px}
+.ch:hover:not(:disabled){border-color:var(--ink)}
+.ch .k{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:20px}
+.ch.right{background:var(--greenbg);border-color:var(--green)}
+.ch.wrong{background:var(--redbg);border-color:var(--red)}
+.ch:disabled{cursor:default;color:var(--ink)}
+.feedback{margin-top:20px;padding:18px 22px;border-radius:12px;font-size:22px;line-height:1.6;border:2px solid}
+.feedback.ok{background:var(--greenbg);border-color:var(--green)}
+.feedback.no{background:var(--redbg);border-color:var(--red)}
+.bar{display:flex;justify-content:space-between;margin-top:22px;gap:12px}
+.btn{border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:10px;padding:12px 24px;font-size:20px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:var(--ink);transition:width .3s}
+/* result */
+.result{text-align:center;padding:30px 0}
+.result h2{font-size:40px;margin:0 0 10px}
+.result .big{font-size:22px;color:var(--soft)}
+.review{margin:28px auto 0;max-width:820px;text-align:left}
+.review li{font-size:19px;margin:8px 0;line-height:1.5}
+@media (max-width:820px){.levels{grid-template-columns:1fr 1fr}.choices{grid-template-columns:1fr}.qcard .q{font-size:30px}.ch{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>〈髻〉課堂闖關</h1><span>琦君｜高一國文 第九課</span></div>
+  <div class="scores">
+    <div class="team A on" id="tA"><input value="紅隊" aria-label="紅隊名稱"><button class="adj" data-t="A" data-d="-1">−</button><b id="sA">0</b><button class="adj" data-t="A" data-d="1">＋</button></div>
+    <div class="team B" id="tB"><input value="藍隊" aria-label="藍隊名稱"><button class="adj" data-t="B" data-d="-1">−</button><b id="sB">0</b><button class="adj" data-t="B" data-d="1">＋</button></div>
+  </div>
+</header>
+
+<main>
+  <section id="home">
+    <p class="intro">選一個關卡開始。兩隊輪流作答，答對加 1 分；分數旁的＋／−可以手動調整。</p>
+    <div class="levels" id="levels"></div>
+    <div class="opts-row">
+      <label><input type="checkbox" id="optTimer" checked> 每題計時</label>
+      <label>秒數 <select id="optSec"><option>15</option><option selected>20</option><option>30</option><option>45</option></select></label>
+      <label><input type="checkbox" id="optTurn" checked> 兩隊輪流作答</label>
+      <button class="btn ghost" id="resetAll">分數歸零</button>
+    </div>
+  </section>
+
+  <section id="play" class="hidden">
+    <div class="qtop"><span id="qInfo"></span><span class="turn" id="turn"></span><span class="timer" id="timer"></span></div>
+    <div class="progress"><i id="prog"></i></div>
+    <div class="qcard"><span class="tag" id="qTag"></span><div class="q" id="qText"></div></div>
+    <div class="choices" id="choices"></div>
+    <div id="fb" class="feedback hidden"></div>
+    <div class="bar">
+      <button class="btn ghost" id="toHome">回關卡選單</button>
+      <div style="display:flex;gap:12px">
+        <button class="btn ghost" id="reveal">公布答案</button>
+        <button class="btn" id="next">下一題 →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="result">
+      <h2 id="rTitle"></h2>
+      <div class="big" id="rText"></div>
+      <ol class="review" id="rList"></ol>
+      <div class="bar" style="justify-content:center;margin-top:30px">
+        <button class="btn ghost" id="again">再玩一次這關</button>
+        <button class="btn" id="back">回關卡選單</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ---------- 題庫 ----------
+// 每題：q 題目（用 [ ] 標出重點字）、a 正確答案、w 三個錯誤選項、x 解說
+const LEVELS = [
+ { id:'zy', name:'字音大考驗', desc:'選出「 」內字的正確讀音', tag:'字音', qs:[
+  {q:'一小[撮]頭髮', a:'ㄘㄨㄛˋ', w:['ㄗㄨㄟˇ','ㄘㄨㄛˊ','ㄗㄨㄛˋ'], x:'撮，量詞，用手指抓取細物的量。'},
+  {q:'不敢[衝]她看一眼', a:'ㄔㄨㄥˋ', w:['ㄔㄨㄥ','ㄓㄨㄥˋ','ㄊㄨㄥˊ'], x:'衝，向著、對著。'},
+  {q:'一[綹]綹的短髮', a:'ㄌㄧㄡˇ', w:['ㄐㄧㄡˇ','ㄌㄩˇ','ㄍㄠˇ'], x:'綹，量詞，用於成束的鬚髮。'},
+  {q:'兩[鬢]像蟬翼', a:'ㄅㄧㄣˋ', w:['ㄅㄧㄥ','ㄆㄧㄣˊ','ㄅㄧㄣ'], x:'鬢，耳邊兩頰上的毛髮。'},
+  {q:'只是[抿]嘴兒笑', a:'ㄇㄧㄣˇ', w:['ㄇㄧㄣˊ','ㄇㄧㄣ','ㄇㄧˇ'], x:'抿嘴兒笑：合著嘴脣輕笑。'},
+  {q:'從不[揀]七月初七', a:'ㄐㄧㄢˇ', w:['ㄌㄧㄢˋ','ㄐㄧㄢ','ㄉㄨㄥˇ'], x:'揀，挑選。'},
+  {q:'紫檀木[榻]床', a:'ㄊㄚˋ', w:['ㄊㄚ','ㄊㄚˇ','ㄉㄚˊ'], x:'榻床，供坐臥的矮床。'},
+  {q:'[嬝]嬝婷婷的水蛇腰兒', a:'ㄋㄧㄠˇ', w:['ㄋㄧㄠˋ','ㄋㄠˇ','ㄋㄧㄠ'], x:'嬝嬝，體態輕盈柔美的樣子。'},
+  {q:'她[噘]起厚嘴脣', a:'ㄐㄩㄝ', w:['ㄐㄩㄝˊ','ㄐㄩˋ','ㄑㄩㄝ'], x:'噘，雙脣閉合而翹起。'},
+  {q:'[琅]琅的笑語聲', a:'ㄌㄤˊ', w:['ㄌㄤˇ','ㄌㄧㄤˊ','ㄍㄤ'], x:'琅琅，形容聲音清脆響亮。'},
+  {q:'手[膀]抬不起來', a:'ㄅㄤˇ', w:['ㄆㄤˊ','ㄅㄤˋ','ㄆㄤ'], x:'手膀，手臂。'},
+  {q:'絮絮[叨]叨', a:'ㄉㄠ', w:['ㄊㄠ','ㄉㄠˋ','ㄉㄠˇ'], x:'絮絮叨叨：話多而繁瑣的樣子。'},
+  {q:'一朝失去了依[傍]', a:'ㄅㄤˋ', w:['ㄆㄤˊ','ㄅㄤ','ㄅㄤˇ'], x:'依傍，依靠、依賴。'},
+  {q:'我[怔]怔地望著她', a:'ㄌㄥˋ', w:['ㄓㄥ','ㄓㄥˋ','ㄌㄥˊ'], x:'課本注：怔，音ㄌㄥˋ，通「愣」，發愣、發呆。'},
+  {q:'她[愀]然一笑', a:'ㄑㄧㄠˇ', w:['ㄑㄧㄡ','ㄔㄡˇ','ㄑㄧㄠ'], x:'愀然，憂傷的樣子。'},
+  {q:'愛[憎]貪痴', a:'ㄗㄥ', w:['ㄘㄥ','ㄗㄥˋ','ㄗㄥˇ'], x:'憎，厭惡。'},
+ ]},
+ { id:'zx', name:'字形辨正', desc:'選出注音對應的正確國字', tag:'字形', qs:[
+  {q:'油[ㄍㄡˋ]氣味', a:'垢', w:['詬','逅','姤'], x:'油垢：油汙累積成的髒東西。'},
+  {q:'當街[ㄍㄡˋ]罵', a:'詬', w:['垢','逅','構'], x:'詬罵：辱罵，所以是言字旁。'},
+  {q:'邂[ㄏㄡˋ]聚首', a:'逅', w:['垢','后','後'], x:'邂逅：偶然相遇。'},
+  {q:'牆垣坍[ㄊㄚ]', a:'塌', w:['榻','遢','蹋'], x:'坍塌：倒下來，和土有關。'},
+  {q:'床[ㄊㄚˋ]被褥', a:'榻', w:['塌','遢','蹋'], x:'床榻：矮床，和木有關。'},
+  {q:'[ㄇㄧㄣˇ]然眾人', a:'泯', w:['抿','憫','閔'], x:'泯然眾人：變得和一般人一樣。'},
+  {q:'[ㄐㄩㄝ]嘴哭泣', a:'噘', w:['蹶','獗','厥'], x:'噘嘴：和嘴有關，口字旁。'},
+  {q:'一[ㄐㄩㄝˊ]不振', a:'蹶', w:['獗','噘','厥'], x:'一蹶不振：跌倒後站不起來，足字旁。'},
+  {q:'宵小猖[ㄐㄩㄝˊ]', a:'獗', w:['蹶','噘','厥'], x:'猖獗：囂張橫行。'},
+  {q:'大放[ㄐㄩㄝˊ]詞', a:'厥', w:['獗','蹶','決'], x:'大放厥詞：隨便亂發議論。'},
+  {q:'[ㄌㄨㄥˊ]絡人心', a:'籠', w:['攏','瓏','隴'], x:'籠絡人心：用手段拉攏別人。'},
+  {q:'拉[ㄌㄨㄥˇ]對方', a:'攏', w:['籠','瓏','壟'], x:'拉攏：用手拉近，提手旁。'},
+ ]},
+ { id:'zs', name:'注釋配對', desc:'看解釋，選出正確的語詞', tag:'注釋', qs:[
+  {q:'黑髮', a:'青絲', w:['緞子','頭面','鬢'], x:'青絲：黑髮。青，黑色。'},
+  {q:'婦女將頭髮挽起的一種髮式', a:'髻', w:['鬢','辮','綹'], x:'髻，音ㄐㄧˋ。'},
+  {q:'枯瘦，此指人很瘦', a:'乾癟', w:['木然','悶葫蘆','愀然'], x:'乾癟：枯瘦。'},
+  {q:'一束束', a:'一綹綹', w:['一小撮','琅琅','絮絮'], x:'綹，用於成束的鬚髮。'},
+  {q:'梳理', a:'攏', w:['揀','衝','噘'], x:'用手背攏一下：梳理頭髮。'},
+  {q:'婦女頭上的裝飾品', a:'頭面', w:['緞子','水鑽','髻'], x:'頭面：婦女頭上的裝飾品。'},
+  {q:'對父親妾室的俗稱', a:'姨娘', w:['丫頭','大太太','包梳頭'], x:'姨娘：對父親妾室的俗稱。'},
+  {q:'挑選', a:'揀', w:['攏','衝','撮'], x:'揀，音ㄐㄧㄢˇ。'},
+  {q:'反胃，胃不舒服想吐', a:'泛胃', w:['乾癟','木然','越發'], x:'泛胃：即反胃。'},
+  {q:'專門替別人梳頭的人', a:'包梳頭', w:['丫頭','姨娘','老古董'], x:'包梳頭：專門替別人梳頭的人。'},
+  {q:'此指沉默不說話', a:'悶葫蘆', w:['老古董','搭腔','絮絮叨叨'], x:'悶葫蘆：此指沉默不說話。'},
+  {q:'接著別人的話回應', a:'搭腔', w:['辭工','依傍','泛胃'], x:'搭腔：接著別人的話回應。'},
+  {q:'比喻思想陳舊、固執的人', a:'老古董', w:['悶葫蘆','包梳頭','姨娘'], x:'老古董：原指年代久遠的器物。'},
+  {q:'形容聲音清脆響亮', a:'琅琅', w:['絮絮叨叨','怔怔','嬝嬝'], x:'琅琅，音ㄌㄤˊ ㄌㄤˊ。'},
+  {q:'話多而繁瑣的樣子', a:'絮絮叨叨', w:['琅琅','嬝嬝婷婷','悶葫蘆'], x:'叨，音ㄉㄠ。'},
+  {q:'依靠、依賴', a:'依傍', w:['搭腔','終歸','仇視'], x:'傍，音ㄅㄤˋ。'},
+  {q:'發愣、發呆', a:'怔怔', w:['愀然','木然','琅琅'], x:'怔，課本注音ㄌㄥˋ，通「愣」。'},
+  {q:'憂傷的樣子', a:'愀然', w:['怔怔','木然','乾癟'], x:'愀，音ㄑㄧㄠˇ。'},
+  {q:'沒有感覺的樣子', a:'木然', w:['愀然','怔怔','越發'], x:'已木然無動於衷。'},
+ ]},
+ { id:'cy', name:'「髮」的成語', desc:'選出最適合填入句子的成語', tag:'成語', qs:[
+  {q:'當年意氣風發的少年，如今已成為（　　）的老翁。', a:'黃髮鮐背', w:['被髮左衽','千鈞一髮','擢髮難數'], x:'黃髮鮐背：形容高壽的老人。'},
+  {q:'企業領導者必須要有（　　）的精神，廣納賢才。', a:'吐哺握髮', w:['被髮佯狂','髮指眥裂','童顏鶴髮'], x:'吐哺握髮：比喻殷切求才。'},
+  {q:'侵略者所犯的暴行確實是（　　），令人痛恨不已。', a:'擢髮難數', w:['吐哺握髮','黃髮鮐背','童顏鶴髮'], x:'擢髮難數：形容罪行多到數不清。'},
+  {q:'在暴政年代，許多人為了避禍而選擇（　　），以求自保。', a:'被髮佯狂', w:['被髮左衽','吐哺握髮','千鈞一髮'], x:'被髮佯狂：披散頭髮假裝發瘋。'},
+  {q:'就在洪水快要滅頂時，於（　　）之際她被救了出來。', a:'千鈞一髮', w:['擢髮難數','髮指眥裂','黃髮鮐背'], x:'千鈞一髮：比喻情況非常危急。'},
+  {q:'看完紀錄片之後，在場觀眾都氣憤得（　　）。', a:'髮指眥裂', w:['童顏鶴髮','被髮佯狂','吐哺握髮'], x:'髮指眥裂：形容非常憤怒。'},
+  {q:'爺爺雖然年近九十，但依然（　　），身體非常硬朗。', a:'童顏鶴髮', w:['髮指眥裂','被髮左衽','擢髮難數'], x:'童顏鶴髮：形容老人氣色好、有精神。'},
+  {q:'古代北方遊牧民族的打扮是（　　），與中原文化不同。', a:'被髮左衽', w:['被髮佯狂','黃髮鮐背','千鈞一髮'], x:'被髮左衽：指古代外族的裝束。'},
+ ]},
+ { id:'xc', name:'轉化修辭', desc:'判斷句子屬於哪一種轉化', tag:'修辭', fixed:true, qs:[
+  {q:'蠟燭有心還惜別，為人垂淚到天明。', a:'擬人化', w:['擬物化','形象化'], x:'蠟燭像人一樣「惜別、垂淚」。'},
+  {q:'淚眼問花花不語，亂紅飛過秋千去。', a:'擬人化', w:['擬物化','形象化'], x:'花像人一樣「不語」。'},
+  {q:'一把小小黃楊木梳，再也理不清母親心中的愁緒。', a:'形象化', w:['擬人化','擬物化'], x:'把抽象的「愁緒」寫成可以梳理的頭髮。'},
+  {q:'雲的幽默與隱隱的雷笑。', a:'擬人化', w:['擬物化','形象化'], x:'雲會幽默、雷會笑。'},
+  {q:'內心裡寸草不生的人，當然所處的環境也會寸草不生。', a:'形象化', w:['擬人化','擬物化'], x:'把抽象的內心寫成具體的土地。'},
+  {q:'我見青山多嫵媚，料青山、見我應如是。', a:'擬人化', w:['擬物化','形象化'], x:'青山像人一樣會「見我」。'},
+  {q:'在天願作比翼鳥，在地願為連理枝。', a:'擬物化', w:['擬人化','形象化'], x:'把人化為鳥和樹枝。'},
+  {q:'渡口旁找不到一朵花，就把祝福別在襟上吧！', a:'形象化', w:['擬人化','擬物化'], x:'抽象的「祝福」可以別在衣襟上。'},
+  {q:'她剪去了稀疏的短髮，又何嘗剪去滿懷的悲緒呢！', a:'形象化', w:['擬人化','擬物化'], x:'把抽象的「悲緒」寫成可以剪的東西。'},
+ ]},
+ { id:'kw', name:'課文大挑戰', desc:'你讀懂〈髻〉了嗎？', tag:'課文', qs:[
+  {q:'本文以什麼東西作為線索，貫穿全文？', a:'髻', w:['翡翠耳環','水煙筒','黃楊木梳'], x:'全文以「髻」為主軸，寫母親與姨娘之間的「結」與「解」。'},
+  {q:'鄉下的規矩，母親一年只在哪一天痛痛快快地洗頭？', a:'七月初七', w:['五月初五','八月十五','正月初一'], x:'只有七月初七洗的頭，髒水才流向東海去。'},
+  {q:'父親帶回的姨娘，梳的是什麼髮髻？', a:'橫愛司髻', w:['鮑魚頭','螺絲髻','香蕉卷'], x:'像一隻大蝙蝠撲蓋著她後半個頭。'},
+  {q:'搬到杭州後，母親改梳了當時老太太才梳的什麼頭？', a:'鮑魚頭', w:['橫愛司髻','鳳凰髻','同心髻'], x:'母親才過三十歲，卻要打扮成老太太。'},
+  {q:'姨娘送母親的翡翠耳環，母親怎麼處理？', a:'收在抽屜裡從來不戴', w:['天天戴著','送給了作者','退還給姨娘'], x:'顯示母親與姨娘之間的嫌隙。'},
+  {q:'母親後來為什麼把稀疏的短髮剪去？', a:'患了風溼病，手抬不起來', w:['想跟上流行','父親要求她剪','要去上海看作者'], x:'連最簡單的螺絲髻兒都盤不成樣。'},
+  {q:'父親去世以後，母親和姨娘成了什麼關係？', a:'患難相依的伴侶', w:['互不往來的仇人','主人與僕人','分居兩地的親戚'], x:'母親早已不恨她了。'},
+  {q:'晚年的姨娘，頸後垂著的是什麼髮型？', a:'一條簡單的香蕉卷', w:['鳳凰髻','橫愛司髻','螺絲尖髻'], x:'不再是當年多采多姿的鳳凰髻或同心髻。'},
+  {q:'來臺灣以後，姨娘對作者來說是什麼人？', a:'唯一的親人', w:['陌生人','老師','鄰居'], x:'我們住在一起有好幾年。'},
+  {q:'作者琦君的本名是？', a:'潘希珍', w:['葉夢蘭','張愛玲','林海音'], x:'葉夢蘭是作者筆下「母親」的名字。'},
+ ]},
+];
+
+// ---------- 狀態 ----------
+const $ = s => document.querySelector(s);
+const store = { get(k,d){try{return JSON.parse(localStorage.getItem('ji_'+k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem('ji_'+k,JSON.stringify(v))}catch(e){}} };
+let score = store.get('score',{A:0,B:0});
+let doneLv = store.get('done',{});
+let cur = null, order = [], idx = 0, team = 'A', answered = false, timerId = null, left = 0, log = [];
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function renderScore(){ $('#sA').textContent=score.A; $('#sB').textContent=score.B; store.set('score',score);
+  $('#tA').classList.toggle('on',team==='A'); $('#tB').classList.toggle('on',team==='B'); }
+function teamName(t){ return document.querySelector('#t'+t+' input').value; }
+
+function renderHome(){
+  $('#levels').innerHTML = LEVELS.map((L,i)=>`<button class="lv" data-i="${i}">
+    <div class="no">第 ${i+1} 關・${L.qs.length} 題</div><h2>${L.name}</h2><p>${L.desc}</p>
+    ${doneLv[L.id]!=null?`<span class="done">✓ 已玩過</span>`:''}</button>`).join('');
+  document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>start(+b.dataset.i));
+}
+function show(id){ ['home','play','result'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id)); }
+
+function start(i){
+  cur = LEVELS[i]; order = shuffle(cur.qs); idx = 0; log = []; team = 'A';
+  show('play'); ask();
+}
+function fmt(q){ return q.replace(/\[(.+?)\]/g,'<em>$1</em>'); }
+function ask(){
+  answered = false;
+  const Q = order[idx];
+  $('#qInfo').textContent = `${cur.name}　第 ${idx+1} / ${order.length} 題`;
+  $('#prog').style.width = (idx/order.length*100)+'%';
+  $('#qTag').textContent = cur.tag;
+  $('#qText').innerHTML = fmt(Q.q);
+  const opts = cur.fixed ? ['擬人化','擬物化','形象化'] : shuffle([Q.a, ...Q.w]);
+  $('#choices').innerHTML = opts.map((o,k)=>`<button class="ch" data-v="${o}"><span class="k">${'ABCD'[k]}</span><span>${o}</span></button>`).join('');
+  $('#choices').style.gridTemplateColumns = opts.length===3 ? '1fr 1fr 1fr' : '';
+  document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>pick(b));
+  $('#fb').classList.add('hidden');
+  $('#next').textContent = idx===order.length-1 ? '看結果 →' : '下一題 →';
+  $('#turn').textContent = $('#optTurn').checked ? `輪到：${teamName(team)}` : '';
+  $('#turn').style.color = team==='A'?'var(--a)':'var(--b)';
+  renderScore(); startTimer();
+}
+function startTimer(){
+  clearInterval(timerId); $('#timer').textContent='';
+  if(!$('#optTimer').checked) return;
+  left = +$('#optSec').value; tick();
+  timerId = setInterval(()=>{ left--; tick(); if(left<=0){ clearInterval(timerId); if(!answered) finish(null); } },1000);
+}
+function tick(){ $('#timer').textContent = '⏱ '+left; $('#timer').classList.toggle('low',left<=5); }
+function pick(b){ if(!answered) finish(b.dataset.v); }
+function finish(v){
+  answered = true; clearInterval(timerId);
+  const Q = order[idx], ok = v===Q.a;
+  document.querySelectorAll('.ch').forEach(b=>{ b.disabled=true; if(b.dataset.v===Q.a) b.classList.add('right'); else if(b.dataset.v===v) b.classList.add('wrong'); });
+  if(ok){ score[team]++; }
+  log.push({q:Q.q.replace(/[\[\]]/g,''), a:Q.a, ok, v});
+  const fb = $('#fb'); fb.classList.remove('hidden'); fb.className = 'feedback '+(ok?'ok':'no');
+  fb.innerHTML = (v===null? '⏰ 時間到！' : ok? `⭕ 答對了！${$('#optTurn').checked?teamName(team)+' +1':''}` : '❌ 再想想！') + `<br>正確答案：<b>${Q.a}</b>　${Q.x}`;
+  renderScore();
+}
+$('#reveal').onclick = ()=>{ if(!answered) finish(undefined); };
+$('#next').onclick = ()=>{
+  if(!answered) finish(undefined);
+  if($('#optTurn').checked) team = team==='A'?'B':'A';
+  idx++;
+  if(idx>=order.length) return end();
+  ask();
+};
+function end(){
+  clearInterval(timerId);
+  const right = log.filter(l=>l.ok).length;
+  doneLv[cur.id] = right; store.set('done',doneLv);
+  $('#rTitle').textContent = `「${cur.name}」完成！`;
+  const lead = score.A===score.B ? '目前兩隊平手！' : `目前領先：${score.A>score.B?teamName('A'):teamName('B')}`;
+  $('#rText').textContent = `本關答對 ${right} / ${log.length} 題　｜　${teamName('A')} ${score.A} 分・${teamName('B')} ${score.B} 分　｜　${lead}`;
+  $('#rList').innerHTML = log.map(l=>`<li>${l.ok?'⭕':'❌'} ${l.q}　→　<b>${l.a}</b></li>`).join('');
+  show('result');
+}
+$('#again').onclick = ()=>start(LEVELS.indexOf(cur));
+$('#back').onclick = $('#toHome').onclick = ()=>{ clearInterval(timerId); renderHome(); show('home'); };
+$('#resetAll').onclick = ()=>{ score={A:0,B:0}; doneLv={}; store.set('done',doneLv); renderScore(); renderHome(); };
+document.querySelectorAll('.adj').forEach(b=>b.onclick=()=>{ score[b.dataset.t]=Math.max(0,score[b.dataset.t]+(+b.dataset.d)); renderScore(); });
+document.querySelectorAll('.team').forEach(t=>t.addEventListener('click',e=>{ if(e.target.tagName==='DIV'||e.target.tagName==='B'){ team=t.id==='tA'?'A':'B'; renderScore(); if(!$('#play').classList.contains('hidden')) $('#turn').textContent=`輪到：${teamName(team)}`, $('#turn').style.color=team==='A'?'var(--a)':'var(--b)'; } }));
+document.addEventListener('keydown',e=>{
+  if($('#play').classList.contains('hidden')) return;
+  const k = {a:0,b:1,c:2,d:3,'1':0,'2':1,'3':2,'4':3}[e.key.toLowerCase()];
+  const bs = document.querySelectorAll('.ch');
+  if(k!=null && bs[k] && !answered) pick(bs[k]);
+  if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('#next').click(); }
+});
+renderScore(); renderHome();
+</script>
+</body>
+</html>
