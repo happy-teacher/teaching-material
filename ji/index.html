@@ -41,8 +41,6 @@ main{max-width:1100px;margin:0 auto;padding:24px 28px 40px}
 .opts-row label{display:flex;gap:6px;align-items:center}
 /* question */
 .qtop{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:18px}
-.timer{font-size:28px;font-variant-numeric:tabular-nums;color:var(--ink)}
-.timer.low{color:var(--red)}
 .turn{font-weight:bold}
 .qcard{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:34px 36px;margin:16px 0 22px;min-height:170px}
 .qcard .tag{display:inline-block;border:1px solid var(--ink);border-radius:999px;padding:2px 12px;font-size:15px;margin-bottom:14px}
@@ -105,15 +103,10 @@ main{max-width:1100px;margin:0 auto;padding:24px 28px 40px}
   <section id="home">
     <p class="intro">選一個關卡開始。每次玩完一關，成績會自動記在「學習紀錄」。</p>
     <div class="levels" id="levels"></div>
-    <div class="opts-row">
-      <label><input type="checkbox" id="optTimer" checked> 每題計時</label>
-      <label>秒數 <select id="optSec"><option>15</option><option selected>20</option><option>30</option><option>45</option></select></label>
-
-    </div>
   </section>
 
   <section id="play" class="hidden">
-    <div class="qtop"><span id="qInfo"></span><span class="turn" id="live"></span><span class="timer" id="timer"></span></div>
+    <div class="qtop"><span id="qInfo"></span><span class="turn" id="live"></span></div>
     <div class="progress"><i id="prog"></i></div>
     <div class="qcard"><span class="tag" id="qTag"></span><div class="q" id="qText"></div></div>
     <div class="choices" id="choices"></div>
@@ -265,7 +258,7 @@ const LEVELS = [
 const $ = s => document.querySelector(s);
 const store = { get(k,d){try{return JSON.parse(localStorage.getItem('ji_'+k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem('ji_'+k,JSON.stringify(v))}catch(e){}} };
 let logs = store.get('logs',[]);
-let cur = null, order = [], idx = 0, answered = false, timerId = null, left = 0, log = [], t0 = 0;
+let cur = null, order = [], idx = 0, answered = false, log = [], t0 = 0;
 $('#stu').value = store.get('stu','');
 $('#stu').addEventListener('input',()=>store.set('stu',$('#stu').value.trim()));
 const stu = () => $('#stu').value.trim() || '未填姓名';
@@ -304,23 +297,16 @@ function ask(){
   document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>pick(b));
   $('#fb').classList.add('hidden');
   $('#next').textContent = idx===order.length-1 ? '看結果 →' : '下一題 →';
-  liveText(); startTimer();
+  liveText();
 }
-function startTimer(){
-  clearInterval(timerId); $('#timer').textContent='';
-  if(!$('#optTimer').checked) return;
-  left = +$('#optSec').value; tick();
-  timerId = setInterval(()=>{ left--; tick(); if(left<=0){ clearInterval(timerId); if(!answered) finish(null); } },1000);
-}
-function tick(){ $('#timer').textContent = '⏱ '+left; $('#timer').classList.toggle('low',left<=5); }
 function pick(b){ if(!answered) finish(b.dataset.v); }
 function finish(v){
-  answered = true; clearInterval(timerId);
+  answered = true;
   const Q = order[idx], ok = v===Q.a;
   document.querySelectorAll('.ch').forEach(b=>{ b.disabled=true; if(b.dataset.v===Q.a) b.classList.add('right'); else if(b.dataset.v===v) b.classList.add('wrong'); });
-  log.push({q:Q.q.replace(/[\[\]]/g,''), a:Q.a, ok, v: v==null ? (v===null?'時間到':'未作答') : v});
+  log.push({q:Q.q.replace(/[\[\]]/g,''), a:Q.a, ok, v: v==null ? '未作答' : v});
   const fb = $('#fb'); fb.classList.remove('hidden'); fb.className = 'feedback '+(ok?'ok':'no');
-  fb.innerHTML = (v===null? '⏰ 時間到！' : ok? '⭕ 答對了！' : v===undefined ? '📖 看答案' : '❌ 再想想！') + `<br>正確答案：<b>${Q.a}</b>　${Q.x}`;
+  fb.innerHTML = (ok? '⭕ 答對了！' : v===undefined ? '📖 看答案' : '❌ 再想想！') + `<br>正確答案：<b>${Q.a}</b>　${Q.x}`;
   liveText();
 }
 function saveRecord(partial){
@@ -338,7 +324,7 @@ $('#next').onclick = ()=>{
   ask();
 };
 function end(){
-  clearInterval(timerId); saveRecord(false);
+  saveRecord(false);
   const right = log.filter(l=>l.ok).length;
   $('#rTitle').textContent = `「${cur.name}」完成！`;
   const pct = Math.round(right/log.length*100);
@@ -349,7 +335,7 @@ function end(){
   $('#rList').innerHTML = log.map(l=>`<li>${l.ok?'⭕':'❌'} ${l.q}　→　<b>${l.a}</b>${l.ok?'':`<span style="color:var(--soft)">（選了：${l.v}）</span>`}</li>`).join('');
   show('result');
 }
-function leavePlay(){ clearInterval(timerId); if(!$('#play').classList.contains('hidden') && log.length && log.length<order.length) saveRecord(true); }
+function leavePlay(){ if(!$('#play').classList.contains('hidden') && log.length && log.length<order.length) saveRecord(true); }
 $('#again').onclick = ()=>start(LEVELS.indexOf(cur));
 $('#back').onclick = $('#toHome').onclick = ()=>{ leavePlay(); renderHome(); show('home'); };
 
