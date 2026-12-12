@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>〈髻〉課堂闖關｜老師後台</title>
+<style>
+:root{--paper:#f6f0e4;--ink:#2b2420;--soft:#6b5d52;--line:#d9cdb8;--card:#fffaf1;--red:#a8322d;--redbg:#f3dcd8;--green:#2f6b4a;--greenbg:#dcebe1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:2px solid var(--ink)}
+header h1{margin:0;font-size:28px;letter-spacing:.08em}
+main{max-width:1180px;margin:0 auto;padding:24px 28px 60px}
+.hidden{display:none!important}
+.btn{border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 18px;font:inherit;font-size:17px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.small{padding:4px 10px;font-size:14px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:28px}
+.login{max-width:420px;margin:60px auto;text-align:center}
+.login input{display:block;width:100%;font:inherit;font-size:19px;padding:10px 14px;margin:12px 0;border:2px solid var(--line);border-radius:10px;background:#fff}
+.err{color:var(--red);min-height:24px}
+.note{color:var(--soft);font-size:15px;line-height:1.6}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
+.bar select,.bar input{font:inherit;font-size:16px;padding:7px 10px;border:2px solid var(--line);border-radius:8px;background:var(--card)}
+h2{font-size:22px;margin:28px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 16px}
+.stat b{display:block;font-size:28px}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:16px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#efe6d6;white-space:nowrap}
+td.nw{white-space:nowrap}
+td.wr{font-size:14px;color:var(--soft);line-height:1.5}
+.pct{display:inline-block;min-width:52px;text-align:center;border-radius:6px;padding:1px 6px}
+.hi{background:var(--greenbg)}.lo{background:var(--redbg)}
+.matrix td{text-align:center}
+@media (max-width:800px){.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><h1>〈髻〉課堂闖關｜老師後台</h1><div><span id="who" class="note"></span> <button class="btn ghost small hidden" id="logout">登出</button></div></header>
+<main>
+  <section id="loginv" class="card login">
+    <h2 style="margin-top:0">🔒 老師登入</h2>
+    <input id="email" type="email" placeholder="電子郵件" autocomplete="username">
+    <input id="pw" type="password" placeholder="密碼" autocomplete="current-password">
+    <div class="err" id="err"></div>
+    <button class="btn" id="loginBtn">登入</button>
+    <p class="note">學生作答紀錄只有加入老師名單的帳號看得到。</p>
+  </section>
+
+  <section id="appv" class="hidden">
+    <div class="bar">
+      <select id="fStu"><option value="">全部學生</option></select>
+      <select id="fLv"><option value="">全部關卡</option></select>
+      <label class="note"><input type="checkbox" id="fDone" checked> 只看完成的</label>
+      <button class="btn ghost" id="reload">重新整理</button>
+      <button class="btn ghost" id="csv">下載 Excel（CSV）</button>
+    </div>
+    <div class="stats" id="stats"></div>
+
+    <h2>各關卡成績（最近一次／最佳）</h2>
+    <div style="overflow:auto"><table class="matrix" id="matrix"></table></div>
+
+    <h2>最常答錯的題目</h2>
+    <table id="miss"></table>
+
+    <h2>每一次的作答紀錄</h2>
+    <div style="overflow:auto"><table id="list"></table></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL = 'https://riorrarddegeszembuzi.supabase.co';
+const SB_KEY = 'sb_publishable_dn27Rtuo0ovrNwYy_-ZroA_USNcFaCv';
+const sb = supabase.createClient(SB_URL, SB_KEY);
+const $ = s => document.querySelector(s);
+const LEVELS = ['字音大考驗','字形辨正','注釋配對','「髮」的成語','轉化修辭','課文大挑戰'];
+let rows = [];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = r => Math.round(r.correct / r.total * 100);
+const fmt = t => { const d = new Date(t); const p = n => String(n).padStart(2,'0'); return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const tag = v => `<span class="pct ${v>=80?'hi':v<60?'lo':''}">${v}%</span>`;
+
+async function showSession(){
+  const { data:{ session } } = await sb.auth.getSession();
+  const on = !!session;
+  $('#loginv').classList.toggle('hidden', on); $('#appv').classList.toggle('hidden', !on);
+  $('#logout').classList.toggle('hidden', !on); $('#who').textContent = on ? session.user.email : '';
+  if(on) load();
+}
+$('#loginBtn').onclick = async () => {
+  $('#err').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#pw').value });
+  if(error) $('#err').textContent = '登入失敗：請確認電子郵件和密碼。'; else showSession();
+};
+$('#pw').addEventListener('keydown', e => { if(e.key==='Enter') $('#loginBtn').click(); });
+$('#logout').onclick = async () => { await sb.auth.signOut(); rows = []; showSession(); };
+
+async function load(){
+  const all = []; let from = 0;
+  while(true){
+    const { data, error } = await sb.from('quiz_attempts').select('*').order('created_at', { ascending:false }).range(from, from + 999);
+    if(error){ $('#stats').innerHTML = `<div class="stat">讀取失敗：${esc(error.message)}</div>`; return; }
+    all.push(...data); if(data.length < 1000) break; from += 1000;
+  }
+  rows = all;
+  const names = [...new Set(rows.map(r => r.student_name))].sort();
+  const keep = $('#fStu').value;
+  $('#fStu').innerHTML = '<option value="">全部學生</option>' + names.map(n => `<option>${esc(n)}</option>`).join('');
+  $('#fStu').value = names.includes(keep) ? keep : '';
+  const lvs = [...new Set([...LEVELS, ...rows.map(r => r.level_name)])];
+  const kl = $('#fLv').value;
+  $('#fLv').innerHTML = '<option value="">全部關卡</option>' + lvs.map(n => `<option>${esc(n)}</option>`).join('');
+  $('#fLv').value = kl;
+  render();
+  if(!rows.length) $('#stats').innerHTML = '<div class="stat" style="grid-column:1/-1">目前沒有紀錄。如果學生已經作答卻看不到，代表這個帳號還沒有加入老師名單。</div>';
+}
+function filtered(){
+  return rows.filter(r => (!$('#fStu').value || r.student_name === $('#fStu').value)
+    && (!$('#fLv').value || r.level_name === $('#fLv').value) && (!$('#fDone').checked || r.completed));
+}
+function render(){
+  const R = filtered();
+  const avg = R.length ? Math.round(R.reduce((a,r) => a + pct(r), 0) / R.length) : 0;
+  const days = new Set(R.map(r => fmt(r.created_at).slice(0,10))).size;
+  $('#stats').innerHTML = [['作答次數', R.length], ['平均正確率', R.length ? avg + '%' : '—'], ['學生人數', new Set(R.map(r => r.student_name)).size], ['作答天數', days]]
+    .map(([k,v]) => `<div class="stat">${k}<b>${v}</b></div>`).join('');
+  // 學生 × 關卡
+  const names = [...new Set(R.map(r => r.student_name))].sort();
+  const lvs = LEVELS.filter(l => R.some(r => r.level_name === l));
+  $('#matrix').innerHTML = names.length ? `<tr><th>學生</th>${lvs.map(l => `<th>${esc(l)}</th>`).join('')}</tr>` + names.map(n => `<tr><td style="text-align:left">${esc(n)}</td>${lvs.map(l => {
+      const rs = R.filter(r => r.student_name === n && r.level_name === l);
+      if(!rs.length) return '<td>—</td>';
+      const last = rs[0], best = Math.max(...rs.map(pct));
+      return `<td>${tag(pct(last))}<br><small>最佳 ${best}%・${rs.length} 次</small></td>`;
+    }).join('')}</tr>`).join('') : '<tr><td>沒有資料</td></tr>';
+  // 最常錯
+  const cnt = {};
+  R.forEach(r => (r.wrong_items || []).forEach(w => { const k = w.q + '｜' + w.a; cnt[k] = cnt[k] || { q: w.q, a: w.a, n: 0, picks: {} }; cnt[k].n++; cnt[k].picks[w.v] = (cnt[k].picks[w.v] || 0) + 1; }));
+  const top = Object.values(cnt).sort((a,b) => b.n - a.n).slice(0, 15);
+  $('#miss').innerHTML = top.length ? '<tr><th>題目</th><th>正確答案</th><th>答錯次數</th><th>常選的錯誤答案</th></tr>' + top.map(t => `<tr><td>${esc(t.q)}</td><td>${esc(t.a)}</td><td class="nw">${t.n}</td><td class="wr">${Object.entries(t.picks).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `${esc(k)}（${v}）`).join('、')}</td></tr>`).join('') : '<tr><td>沒有答錯的題目</td></tr>';
+  // 明細
+  $('#list').innerHTML = '<tr><th>時間</th><th>學生</th><th>關卡</th><th>答對</th><th>正確率</th><th>用時</th><th>答錯的題目</th><th></th></tr>' + (R.map(r => `<tr>
+    <td class="nw">${fmt(r.created_at)}</td><td class="nw">${esc(r.student_name)}</td>
+    <td>${esc(r.level_name)}${r.completed ? '' : `<br><small>中途離開（${r.total}/${r.question_count} 題）</small>`}</td>
+    <td class="nw">${r.correct} / ${r.total}</td><td>${tag(pct(r))}</td><td class="nw">${r.duration_sec != null ? Math.round(r.duration_sec/60*10)/10 + ' 分' : ''}</td>
+    <td class="wr">${(r.wrong_items || []).length ? r.wrong_items.map(w => `${esc(w.q)} → <b>${esc(w.a)}</b>（選：${esc(w.v)}）`).join('<br>') : '全對 👍'}</td>
+    <td><button class="btn ghost small" data-del="${r.id}">刪除</button></td></tr>`).join('') || '<tr><td colspan="8">沒有資料</td></tr>');
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => del(b));
+}
+async function del(b){
+  if(b.dataset.arm !== '1'){ b.dataset.arm = '1'; b.textContent = '確定刪除？'; setTimeout(() => { b.dataset.arm = ''; b.textContent = '刪除'; }, 4000); return; }
+  const { error } = await sb.from('quiz_attempts').delete().eq('id', Number(b.dataset.del));
+  if(error) { b.textContent = '刪除失敗'; return; }
+  rows = rows.filter(r => r.id !== Number(b.dataset.del)); render();
+}
+['#fStu','#fLv','#fDone'].forEach(s => $(s).onchange = render);
+$('#reload').onclick = load;
+$('#csv').onclick = () => {
+  const R = filtered(), q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
+  const lines = [['時間','學生','關卡','答對','作答題數','全部題數','正確率','是否完成','用時(秒)','答錯的題目'].map(q).join(',')];
+  R.forEach(r => lines.push([fmt(r.created_at), r.student_name, r.level_name, r.correct, r.total, r.question_count, pct(r)+'%', r.completed?'完成':'中途離開', r.duration_sec,
+    (r.wrong_items||[]).map(w => `${w.q}→${w.a}（選：${w.v}）`).join('；')].map(q).join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' }));
+  a.download = `髻_雲端學習紀錄_${$('#fStu').value || '全部'}.csv`; a.click();
+};
+sb.auth.onAuthStateChange(() => {});
+showSession();
+</script>
+</body>
+</html>

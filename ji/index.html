@@ -153,6 +153,7 @@ main{max-width:1100px;margin:0 auto;padding:24px 28px 40px}
     <div class="result">
       <h2 id="rTitle"></h2>
       <div class="big" id="rText"></div>
+      <div id="cloud" style="margin-top:8px;font-size:17px;color:var(--soft)">☁️ 上傳中…</div>
       <ol class="review" id="rList"></ol>
       <div class="bar" style="justify-content:center;margin-top:30px">
         <button class="btn ghost" id="again">再玩一次這關</button>
@@ -315,7 +316,37 @@ function saveRecord(partial){
   logs.push({ t: stamp(new Date()), stu: stu(), lv: cur.name, right, total: log.length, full: order.length, partial: !!partial,
     sec: Math.round((Date.now()-t0)/1000), wrong: log.filter(l=>!l.ok).map(l=>({q:l.q,a:l.a,v:l.v})) });
   store.set('logs',logs);
+  const r = logs[logs.length-1];
+  cloudQueue.push({ student_name: r.stu.slice(0,40), lesson: '髻', level_name: r.lv, correct: r.right, total: r.total,
+    question_count: r.full, completed: !r.partial, duration_sec: Math.min(r.sec, 86400), wrong_items: r.wrong });
+  store.set('cloudq', cloudQueue);
+  setCloud('☁️ 上傳中…', true);
+  flushCloud();
 }
+// ---------- 雲端紀錄（Supabase）----------
+const SB_URL = 'https://riorrarddegeszembuzi.supabase.co';
+const SB_KEY = 'sb_publishable_dn27Rtuo0ovrNwYy_-ZroA_USNcFaCv';
+let cloudQueue = store.get('cloudq', []);
+let flushing = false;
+async function flushCloud(){
+  if(flushing || !cloudQueue.length) return;
+  flushing = true;
+  try{
+    while(cloudQueue.length){
+      const res = await fetch(SB_URL + '/rest/v1/quiz_attempts', { method:'POST',
+        headers:{ 'apikey': SB_KEY, 'Content-Type':'application/json', 'Prefer':'return=minimal' },
+        body: JSON.stringify(cloudQueue[0]) });
+      if(res.status === 400){ cloudQueue.shift(); store.set('cloudq', cloudQueue); continue; } // 資料格式錯誤，丟掉避免卡住
+      if(!res.ok) throw new Error(res.status);
+      cloudQueue.shift(); store.set('cloudq', cloudQueue);
+    }
+    setCloud('☁️ 成績已上傳給老師', true);
+  }catch(e){ setCloud('☁️ 暫時無法上傳，下次連上網路會自動補傳', false); }
+  flushing = false;
+}
+function setCloud(msg, ok){ const el = document.getElementById('cloud'); if(el){ el.textContent = msg; el.style.color = ok ? 'var(--green)' : 'var(--red)'; } }
+window.addEventListener('online', flushCloud);
+setTimeout(flushCloud, 1500);
 $('#reveal').onclick = ()=>{ if(!answered) finish(undefined); };
 $('#next').onclick = ()=>{
   if(!answered) finish(undefined);
