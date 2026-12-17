@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影片學習單｜高效學習者的3個記憶技巧</title>
+<style>
+:root{--paper:#f6f0e4;--ink:#2b2420;--soft:#6b5d52;--line:#d9cdb8;--card:#fffaf1;--red:#a8322d;--redbg:#f3dcd8;--green:#2f6b4a;--greenbg:#dcebe1;--blue:#2c5b8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  background-image:radial-gradient(rgba(120,90,60,.06) 1px,transparent 1px);background-size:18px 18px}
+header{padding:16px 24px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:28px;letter-spacing:.06em}
+header span{color:var(--soft);font-size:16px}
+main{max-width:900px;margin:0 auto;padding:22px 20px 60px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:22px 24px;margin:0 0 20px}
+.step{display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;padding:2px 14px;font-size:15px;margin-bottom:10px}
+.video{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.chap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chap button{font:inherit;font-size:15px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
+label.name{display:flex;gap:10px;align-items:center;font-size:20px}
+label.name input{font:inherit;font-size:22px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;width:220px;background:#fff}
+.q{border-top:1.5px dashed var(--line);padding:18px 0}
+.q:first-of-type{border-top:none}
+.q h3{margin:0 0 12px;font-size:22px;line-height:1.5;font-weight:normal}
+.q h3 b{display:inline-block;min-width:34px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font:inherit;font-size:19px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;color:var(--ink)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:15px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{background:var(--greenbg);border-color:var(--green)}
+.opt.wrong{background:var(--redbg);border-color:var(--red)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;font-size:17px;line-height:1.6;padding:10px 14px;border-radius:10px}
+.fb.ok{background:var(--greenbg)}.fb.no{background:var(--redbg)}
+textarea{width:100%;min-height:90px;font:inherit;font-size:19px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;resize:vertical}
+.hint{color:var(--soft);font-size:15px;margin:4px 0 10px}
+.btn{font:inherit;font-size:21px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:12px;padding:12px 28px;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.center{text-align:center}
+.status{margin-top:12px;font-size:18px}
+.big{font-size:40px;margin:6px 0}
+.hidden{display:none!important}
+@media (max-width:640px){.opts{grid-template-columns:1fr}header h1{font-size:22px}.q h3{font-size:19px}.opt{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div><h1>影片學習單</h1><span>高效學習者都在偷偷用的3個「記憶技巧」</span></div></header>
+<main>
+  <section class="card">
+    <div class="step">第一步　寫名字</div>
+    <label class="name">我的名字 <input id="stu" placeholder="輸入姓名" maxlength="40"></label>
+  </section>
+
+  <section class="card">
+    <div class="step">第二步　看影片</div>
+    <div class="video"><iframe id="yt" src="https://www.youtube-nocookie.com/embed/t5mo9iViK60?rel=0" title="高效學習者都在偷偷用的3個記憶技巧" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <div class="hint" style="margin-top:10px">影片約 13 分鐘。點下面的按鈕可以跳到那一段：</div>
+    <div class="chap" id="chap"></div>
+  </section>
+
+  <section class="card" id="quiz">
+    <div class="step">第三步　回答問題</div>
+    <div class="hint">選一個答案就會告訴你對不對，答錯也沒關係，看完說明再繼續。</div>
+    <div id="qs"></div>
+  </section>
+
+  <section class="card">
+    <div class="step">第四步　寫寫看（可以只寫一句話）</div>
+    <div id="rf"></div>
+  </section>
+
+  <section class="card center" id="submitBox">
+    <div id="progress" class="hint"></div>
+    <button class="btn" id="submit" disabled>送出給老師</button>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="card center hidden" id="done">
+    <div class="step">完成！</div>
+    <div class="big" id="score"></div>
+    <div id="doneMsg" class="status"></div>
+  </section>
+</main>
+<script>
+const VIDEO_ID = 't5mo9iViK60';
+const CHAPTERS = [['開頭',0],['記憶如何形成',48],['技巧一：編碼',186],['技巧二：鞏固',465],['技巧三：提取',475],['方法一：間隔重複',492],['方法二：主動回憶',545],['方法三：交錯學習',671]];
+const QS = [
+  {q:'影片說記憶的形成有三個步驟，正確的順序是？', a:'編碼 → 鞏固 → 提取', w:['提取 → 編碼 → 鞏固','鞏固 → 提取 → 編碼','編碼 → 提取 → 鞏固'], x:'先把資訊存進大腦（編碼），再讓它穩固（鞏固），需要時再想起來（提取）。'},
+  {q:'把新學到的東西「存進」大腦、變成記憶的第一步，叫做什麼？', a:'編碼（Encoding）', w:['鞏固（Consolidation）','提取（Retrieval）','交錯（Interleaving）'], x:'編碼是記憶的第一步。'},
+  {q:'讓記憶變得穩固、比較不容易忘記的步驟，叫做什麼？', a:'鞏固（Consolidation）', w:['編碼（Encoding）','提取（Retrieval）','回憶（Recall）'], x:'鞏固是讓記憶保存下來的步驟。'},
+  {q:'考試時需要用到，把記憶「想起來、拿出來用」，叫做什麼？', a:'提取（Retrieval）', w:['編碼（Encoding）','鞏固（Consolidation）','重複（Repetition）'], x:'提取就是把記憶叫出來使用。'},
+  {q:'「間隔重複」是什麼意思？', a:'隔一段時間再複習，複習的間隔慢慢拉長', w:['一次把書讀很多遍','考試前一天熬夜讀完','只讀一次就不再看'], x:'間隔重複：分開幾次複習，比一次讀很久更記得住。'},
+  {q:'「主動回憶」最好的做法是哪一個？', a:'把書闔起來，自己試著說出或寫出重點', w:['用螢光筆把重點畫起來','把課本再讀一遍','聽別人講一次就好'], x:'主動回憶要靠自己把答案「想出來」。'},
+  {q:'下面哪一個是「主動回憶」？', a:'做練習題、自己考自己', w:['把筆記工整地抄一遍','把課本讀第三遍','把重點畫上顏色'], x:'自己考自己，就是在練習把記憶提取出來。'},
+  {q:'「交錯學習」是什麼意思？', a:'把不同類型的題目或內容混在一起練習', w:['同一種題目連續做很多遍','一天只讀一個科目','讀累了就交換座位'], x:'交錯學習：不同題型混著練，比較會分辨要用哪個方法。'},
+  {q:'想背好〈論語〉的注釋，哪一種安排最像「間隔重複」？', a:'今天背，隔天複習，三天後、一週後再複習', w:['今天一口氣背兩小時，之後不再看','考前一天才開始背','每次只看一看，不背'], x:'分好幾天、間隔慢慢拉長地複習。'},
+  {q:'複習數學時，把不同單元的題目混在一起練，用的是哪個方法？', a:'交錯學習', w:['間隔重複','主動回憶','編碼'], x:'不同單元混著練，就是交錯學習。'},
+];
+const RF = [
+  {q:'影片中的三個方法（間隔重複、主動回憶、交錯學習），你最想試試哪一個？為什麼？', ph:'例如：我想試主動回憶，因為……'},
+  {q:'寫下一個你這星期可以用在國文或英文的做法。', ph:'例如：背完英文單字後，闔上課本自己寫寫看。'},
+];
+
+const $ = s => document.querySelector(s);
+const store = { get(k,d){try{return JSON.parse(localStorage.getItem('mv_'+k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem('mv_'+k,JSON.stringify(v))}catch(e){}} };
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const t0 = Date.now();
+const picked = Array(QS.length).fill(null);
+
+$('#stu').value = store.get('stu','');
+$('#stu').addEventListener('input', () => { store.set('stu', $('#stu').value.trim()); update(); });
+
+$('#chap').innerHTML = CHAPTERS.map(([n,s]) => `<button data-s="${s}">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} ${n}</button>`).join('');
+document.querySelectorAll('#chap button').forEach(b => b.onclick = () => {
+  $('#yt').src = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?rel=0&autoplay=1&start=${b.dataset.s}`;
+});
+
+$('#qs').innerHTML = QS.map((Q, i) => `<div class="q" id="q${i}"><h3><b>${i+1}.</b>${esc(Q.q)}</h3>
+  <div class="opts">${shuffle([Q.a, ...Q.w]).map((o,k) => `<button class="opt" data-i="${i}" data-v="${esc(o)}"><span class="k">${'ABCD'[k]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+  <div class="fb hidden"></div></div>`).join('');
+document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+  const i = +b.dataset.i; if(picked[i] !== null) return;
+  const Q = QS[i], v = b.dataset.v, ok = v === Q.a; picked[i] = v;
+  document.querySelectorAll(`#q${i} .opt`).forEach(o => { o.disabled = true; if(o.dataset.v === Q.a) o.classList.add('right'); else if(o === b) o.classList.add('wrong'); });
+  const fb = document.querySelector(`#q${i} .fb`); fb.classList.remove('hidden'); fb.classList.add(ok ? 'ok' : 'no');
+  fb.innerHTML = (ok ? '⭕ 答對了！' : `❌ 正確答案是「${esc(Q.a)}」。`) + ' ' + esc(Q.x);
+  update();
+});
+$('#rf').innerHTML = RF.map((r,i) => `<div class="q"><h3><b>${i+1}.</b>${esc(r.q)}</h3><textarea id="rf${i}" maxlength="500" placeholder="${esc(r.ph)}"></textarea></div>`).join('');
+
+function update(){
+  const n = picked.filter(p => p !== null).length;
+  const named = $('#stu').value.trim().length > 0;
+  $('#progress').textContent = `已回答 ${n} / ${QS.length} 題` + (named ? '' : '　｜　請先在最上面寫名字');
+  $('#submit').disabled = !(named && n === QS.length);
+}
+update();
+
+const SB_URL = 'https://riorrarddegeszembuzi.supabase.co';
+const SB_KEY = 'sb_publishable_dn27Rtuo0ovrNwYy_-ZroA_USNcFaCv';
+async function send(rec){
+  const res = await fetch(SB_URL + '/rest/v1/video_responses', { method:'POST',
+    headers:{ apikey: SB_KEY, 'Content-Type':'application/json', Prefer:'return=minimal' }, body: JSON.stringify(rec) });
+  if(!res.ok) throw new Error(res.status);
+}
+async function flushQueue(){
+  let q = store.get('queue', []);
+  while(q.length){ try{ await send(q[0]); q.shift(); store.set('queue', q); } catch(e){ return false; } }
+  return true;
+}
+$('#submit').onclick = async () => {
+  $('#submit').disabled = true;
+  const correct = QS.filter((Q,i) => picked[i] === Q.a).length;
+  const rec = {
+    student_name: $('#stu').value.trim().slice(0,40), video_id: VIDEO_ID, correct, total: QS.length,
+    answers: QS.map((Q,i) => ({ q: Q.q, a: Q.a, v: picked[i], ok: picked[i] === Q.a })),
+    reflections: RF.map((r,i) => ({ q: r.q, text: $('#rf'+i).value.trim().slice(0,500) })),
+    duration_sec: Math.min(86400, Math.round((Date.now() - t0) / 1000)),
+  };
+  const q = store.get('queue', []); q.push(rec); store.set('queue', q);
+  $('#status').textContent = '送出中…';
+  const ok = await flushQueue();
+  $('#submitBox').classList.add('hidden'); $('#done').classList.remove('hidden');
+  $('#score').textContent = `答對 ${correct} / ${QS.length} 題`;
+  $('#doneMsg').textContent = ok ? '☁️ 已經送給老師了，辛苦了！' : '☁️ 現在連不上網路，答案先存在這台裝置，下次打開這個網頁會自動補送。';
+  $('#doneMsg').style.color = ok ? 'var(--green)' : 'var(--red)';
+  $('#done').scrollIntoView({ behavior:'smooth' });
+};
+window.addEventListener('online', flushQueue);
+setTimeout(flushQueue, 1500);
+</script>
+</body>
+</html>
