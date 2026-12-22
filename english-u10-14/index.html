@@ -61,12 +61,12 @@ textarea{width:100%;min-height:96px;border:2px solid var(--line);border-radius:1
 .btn.ghost{background:#fff;color:var(--main)}
 .hb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;font:16px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 .hb button{border:2px solid var(--main);background:#fff;color:var(--main);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700}
-.hb button:disabled{border-color:var(--line);color:var(--soft);font-weight:400;cursor:not-allowed}
+.hb button[aria-disabled=true]{border-color:var(--line);color:var(--soft);font-weight:400}
 .hb button[aria-pressed=true]{background:var(--main);color:#fff}
-.hb span{color:var(--soft)}
+.hb span{flex-basis:100%;background:var(--mark);color:var(--ink);font-weight:700;border-radius:8px;padding:6px 12px}.hb span:empty{display:none}
 .nohint .hb,.nohint .hnote{display:none}
-.w.on{cursor:pointer;border-bottom:2px dotted var(--main)}
-.w.open{background:#dcedf0;border-bottom-style:solid}
+.w.on{cursor:pointer;background:#fff1b8;border-bottom:2px solid #c98a00;border-radius:3px 3px 0 0}
+.w.open{background:#dcedf0;border-color:var(--main)}
 .zh{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#7a3d00;font-size:.86em;font-style:normal}
 .w .zh{margin-left:4px}
 .opt .zh,.bank .zh{display:block}
@@ -176,7 +176,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const HINT = new URLSearchParams(location.search).get('hint') !== 'off'; // 網址加 ?hint=off 就是無提示版
 document.body.classList.toggle('nohint', !HINT);
 const words = t => t.replace(/\[([^|\]]+)\|([^\]]+)\]/g, (_,w,z)=>`<span class="w" data-z="${z}">${w}</span>`);
-const bar = (u,names) => `<div class="hb" data-u="${u}">${names.map((x,i)=>`<button type="button" data-lv="${i+1}">提示 ${i+1}：${x}</button>`).join('')}<span></span></div>`;
+const bar = (u,names) => `<div class="hb" data-u="${u}">${names.map((x,i)=>`<button type="button" data-lv="${i+1}">提示 ${i+1}：${x}</button>`).join('')}<span role="status"></span></div>`;
 const sens = (ss,f=x=>x) => ss.map(([t,z])=>`<span class="sen">${f(words(t))} <button type="button" class="tr hidden" aria-label="翻譯這一句">譯</button><span class="szh zh hidden">${z}</span></span>`).join(' ');
 const OPT3 = ['單字中文','整句翻譯','選項中文'];
 const mcHTML = m => `<div class="card en" id="q${m.n}" data-unit="${m.n}">${bar(m.n,OPT3)}<p class="q" id="t${m.n}"><b>${m.n}.</b><span>${words(m.q)} <span class="unit">${m.n<13?`(${m.u})`:'(5%)'}</span></span></p><div class="szh zh one hidden">${m.zh}</div>
@@ -228,9 +228,9 @@ const box = u => $(`[data-unit="${u}"]`);
 const add = (arr,i) => { if(!arr.includes(i)) arr.push(i); };
 function paint(u){
   const h = H[u] || {lv:0,w:[],s:[],o:0}, c = box(u);
-  c.querySelectorAll('.hb button').forEach(b=>{ const n=+b.dataset.lv; b.disabled = n>h.lv+1; b.setAttribute('aria-pressed', n<=h.lv); });
+  c.querySelectorAll('.hb button').forEach(b=>{ const n=+b.dataset.lv; b.setAttribute('aria-disabled', n>h.lv+1); b.setAttribute('aria-pressed', n<=h.lv); });
   const multi = !!c.querySelector('.tr');
-  c.querySelector('.hb span').textContent = h.lv===1 ? '點有底線的字' : h.lv>=2 && multi ? '點底線字，或按句尾的「譯」' : '';
+  c.querySelector('.hb span').textContent = h.lv===1 ? '👆 點黃色的字，就會出現'+(+u>=16?'英文':'中文') : h.lv>=2 && multi ? '👆 按句尾的「譯」，就會出現整句中文' : '';
   c.querySelectorAll('.w').forEach((w,i)=>{ const on=h.lv>=1, op=on&&h.w.includes(i);
     w.classList.toggle('on',on); w.classList.toggle('open',op);
     if(on){ w.tabIndex=0; w.setAttribute('role','button'); w.setAttribute('aria-expanded',op); }
@@ -243,7 +243,7 @@ function openWord(w){ const c=w.closest('[data-unit]'), u=c.dataset.unit; add(hu
 $('#main').addEventListener('click', e=>{
   const c = e.target.closest('[data-unit]'); if(!c) return; const u = c.dataset.unit;
   const b = e.target.closest('.hb button'), t = e.target.closest('.tr'), w = e.target.closest('.w.on');
-  if(b){ const h=hu(u), n=+b.dataset.lv; h.lv=Math.max(h.lv,n); if(n===2 && c.querySelector('.szh.one')) add(h.s,0); if(n===3) h.o=1; }
+  if(b){ const h=hu(u), n=+b.dataset.lv; if(n>h.lv+1){ c.querySelector('.hb span').textContent = `請先按「提示 ${h.lv+1}」`; return; } h.lv=Math.max(h.lv,n); if(n===2 && c.querySelector('.szh.one')) add(h.s,0); if(n===3) h.o=1; }
   else if(t) add(hu(u).s,[...c.querySelectorAll('.tr')].indexOf(t));
   else if(w) return openWord(w); else return;
   if(!S.done) save(); paint(u);
