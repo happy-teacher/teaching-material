@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>英文週考 2026/12 第 4 週（U10–U14）</title>
+<style>
+:root{--bg:#eef3f4;--card:#fff;--ink:#17303a;--soft:#50666f;--line:#c3d1d5;--main:#0f5c6e;--mark:#ffe48a;
+  --ok:#1d6b43;--okbg:#def1e5;--no:#a5302a;--nobg:#f9e0dd}
+*{box-sizing:border-box}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #e39a00;outline-offset:2px}
+.hidden{display:none!important}
+.en{font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:1.75}
+header{position:sticky;top:0;z-index:5;background:var(--main);color:#fff}
+.hin{max-width:1120px;margin:auto;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+header h1{margin:0;font-size:20px;line-height:1.35}
+#count{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:16px}
+#bar{height:4px;background:#ffffff33}#bar i{display:block;height:100%;width:0;background:var(--mark);transition:width .2s}
+main{max-width:1120px;margin:auto;padding:24px 20px 60px}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:8px}
+.who input{border:2px solid var(--line);border-radius:8px;padding:6px 12px;width:180px;background:#fff}
+.who span{color:var(--soft);font-size:16px}
+h2{font-size:24px;margin:40px 0 14px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 small{font-size:16px;font-weight:400;color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:16px}
+.q{margin:0 0 12px;display:flex;gap:10px}
+.q>b{flex:none}
+.unit{color:var(--soft);font-size:15px;white-space:nowrap;font-family:"Noto Sans TC",sans-serif}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.one{grid-template-columns:1fr}
+.opt{display:flex;gap:10px;align-items:baseline;border:2px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:48px;line-height:1.5}
+.opt:hover{border-color:var(--main)}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt:has(:focus-visible){outline:3px solid #e39a00;outline-offset:2px}
+.opt:has(:checked){border-color:var(--main);background:#dcedf0}
+.opt.good{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--no);background:var(--nobg)}
+.graded .opt{cursor:default}
+.bank{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 16px;background:#e2ecee;border-radius:10px;padding:12px 18px;margin-bottom:18px}
+.bank span.used{color:var(--soft);text-decoration:line-through}
+.psg p{margin:0 0 16px}.psg p:last-child{margin-bottom:0}
+.blank{border:0;border-bottom:3px solid var(--main);background:var(--mark);border-radius:4px 4px 0 0;padding:2px 6px;max-width:100%}
+input.blank{width:170px}
+.blank:disabled{opacity:1;color:var(--ink)}
+.blank.good{background:var(--okbg);border-color:var(--ok)}.blank.bad{background:var(--nobg);border-color:var(--no)}
+.num{font:600 16px "Noto Sans TC",sans-serif;white-space:nowrap}
+.fix{color:var(--ok);font-weight:700}
+.read{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+.read .psg{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow:auto;margin:0}
+.res{margin-top:12px;font-weight:700}.res.good{color:var(--ok)}.res.bad{color:var(--no)}
+textarea{width:100%;min-height:96px;border:2px solid var(--line);border-radius:10px;padding:10px 14px;resize:vertical}
+.ref{margin-top:12px;border-radius:10px;background:var(--okbg);padding:12px 16px}
+.ref label{display:block;margin-top:8px;font-family:"Noto Sans TC",sans-serif;font-size:17px}
+.ref select{padding:4px 8px;border-radius:6px;border:1px solid var(--ok);background:#fff}
+.btn{border:2px solid var(--main);background:var(--main);color:#fff;border-radius:10px;padding:10px 26px;font-weight:700}
+.btn.ghost{background:#fff;color:var(--main)}
+.hb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;font:16px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.hb button{border:2px solid var(--main);background:#fff;color:var(--main);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700}
+.hb button[aria-disabled=true]{border-color:var(--line);color:var(--soft);font-weight:400}
+.hb button[aria-pressed=true]{background:var(--main);color:#fff}
+.hb span{flex-basis:100%;background:var(--mark);color:var(--ink);font-weight:700;border-radius:8px;padding:6px 12px}.hb span:empty{display:none}
+.nohint .hb,.nohint .hnote{display:none}
+.w.on{cursor:pointer;background:#fff1b8;border-bottom:2px solid #c98a00;border-radius:3px 3px 0 0}
+.w.open{background:#dcedf0;border-color:var(--main)}
+.zh{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#7a3d00;font-size:.86em;font-style:normal}
+.w .zh{margin-left:4px}
+.opt .zh,.bank .zh{display:block}
+.tr{border:1px solid var(--main);background:#fff;color:var(--main);border-radius:6px;font:700 15px/1 "Noto Sans TC",sans-serif;width:34px;height:32px;margin:0 2px;vertical-align:middle}
+.szh{display:block;background:#fff4dc;border-radius:8px;padding:6px 12px;margin:4px 0 10px;line-height:1.7}
+.hsum{margin:18px 0 6px;font-weight:700}
+#hints td{vertical-align:top}#hints td:last-child,#hints th:last-child{text-align:left;white-space:normal}#hints td:first-child{white-space:nowrap}
+.scroll{overflow-x:auto}
+.part{font-size:28px;font-weight:700;margin:44px 0 0;padding-bottom:8px;border-bottom:4px solid var(--main)}
+.part+h2{margin-top:20px}
+.aud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.aud b{font-size:20px;white-space:nowrap}
+.aud audio{flex:1 1 260px;height:44px;min-width:0;max-width:520px}
+.aud button{border:2px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;min-height:44px}
+.aud button[aria-pressed=true]{border-color:var(--main);background:#dcedf0;font-weight:700}
+.scr{margin:0 0 14px;padding:12px 16px;border-left:4px solid var(--main);background:#f4f8f9}
+.scr .ln{display:block}.scr .sp{font-weight:700;margin-right:4px}
+.pics .opt{flex-direction:column;align-items:stretch;gap:6px;padding:10px}
+.pics img{display:block;width:100%;height:auto;border-radius:6px}
+.chart{max-width:640px;margin:0 0 18px;font:16px/1.4 "Noto Sans TC",sans-serif}
+.chart figcaption{font-weight:700;font-size:19px;margin-bottom:10px}
+.chart div{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin:8px 0}
+.chart div>span:first-child{text-align:right}
+.chart i{display:inline-block;height:18px;background:var(--main);vertical-align:middle;margin-right:8px}
+.chart small{display:block;color:var(--soft);font-size:15px;margin-top:8px}
+.opt:has(:disabled:not(:checked)){opacity:.55}.graded .opt:has(:disabled:not(:checked)){opacity:1}
+.end{text-align:center;margin-top:32px}
+#warn{color:var(--no);font-weight:700;margin:0 0 12px}
+#result{border:2px solid var(--main);margin-top:12px}
+#result h2{margin:0}
+.total{font-size:44px;font-weight:700;line-height:1.2;margin:6px 0 12px;font-variant-numeric:tabular-nums}
+.total small{font-size:20px;color:var(--soft);font-weight:400}
+table{width:100%;border-collapse:collapse}td,th{border-top:1px solid var(--line);padding:8px 4px;text-align:left}td:last-child,th:last-child{text-align:right;white-space:nowrap}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:820px){body{font-size:17px}.en{font-size:19px}.read{grid-template-columns:minmax(0,1fr)}.read .psg{position:static;max-height:none}.bank{grid-template-columns:1fr 1fr}.card{padding:16px}header h1{font-size:17px}}
+@media(max-width:520px){.opts{grid-template-columns:1fr}.opts.pics{grid-template-columns:1fr 1fr}.pics .opt{padding:6px}}
+@media print{header{position:static}.acts,.end,.hb,.tr,.aud audio,.slow{display:none!important}.read{display:block}.read .psg{position:static;max-height:none;margin-bottom:16px}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="hin"><h1>英文週考 2026/12 第 4 週（U10–U14）</h1><div id="count" aria-live="off"></div></div><div id="bar"><i></i></div></header>
+<main id="main">
+  <div class="who"><label>姓名 <input id="stu" autocomplete="off"></label><span>總分 100 分（聽力 50、閱讀 50）。作答會暫存在這台裝置，交卷後顯示成績與答案。<span class="hnote">看提示不扣分，會記錄使用次數。</span></span></div>
+  <section id="result" class="card hidden" tabindex="-1"></section>
+
+  <div class="part">第一部分：聽力測驗</div>
+  <h2>一、看圖辨義 <small>第 1 題 3 分；第 2 題選兩個，每個 3 分</small></h2>
+  <div id="l1"></div>
+  <h2>二、對答 <small>20%，每題 5 分。聽一句話，選出最適當的回應</small></h2>
+  <div id="l2"></div>
+  <h2>三、簡短對話 <small>12%，每題 4 分。聽對話和問題，選出答案</small></h2>
+  <div id="l3"></div>
+  <h2>四、短文聽解 <small>9%，每題 3 分。聽一段短文，回答三個問題</small></h2>
+  <div id="l4"></div>
+
+  <div class="part">第二部分：閱讀理解能力測驗</div>
+  <h2>一、詞彙 <small>10%，每題 2 分</small></h2>
+  <div id="vocab"></div>
+
+  <h2>二、文意選填 <small>14%，每題 2 分，每個選項只用一次</small></h2>
+  <div class="card en psg"><div class="bank" id="bank"></div><div id="cloze"></div></div>
+
+  <h2>三、閱讀測驗 <small>18%</small></h2>
+  <div class="read"><div class="card en psg" id="passage" tabindex="0" aria-label="閱讀文章"></div><div id="reading"></div></div>
+
+  <h2>四、中譯英 <small>8%，每題 4 分</small></h2>
+  <div id="trans"></div>
+
+  <div class="end" id="end"><p id="warn" role="alert"></p><button class="btn" id="submit">交卷</button></div>
+</main>
+<script>
+// ---------- 題庫（選項順序已重新排列；ans 為新的正確選項）----------
+// 提示寫法：[英文|中文] 是可以點的單字；zh 是整句翻譯；oz 是選項翻譯
+const MC = [
+ {n:1,p:2,u:'U12',ans:'C',q:'The [latest|最新的] [model|型號、機型] of this phone ____ from its [previous|先前的] [version|版本] [in that|因為、在於] it has one more [camera|相機鏡頭], more [storage|儲存空間], and [improved|改善的] [performance|效能].',zh:'這款手機的最新機型與前一代版本＿＿，因為它多了一個鏡頭、儲存空間更大，效能也更好。',o:['sneaks','evolves','differs','secures'],oz:['偷偷地走','演變、進化','不同','確保、固定']},
+ {n:2,p:2,u:'U10',ans:'A',q:'The [park rangers|公園巡護員] work to [protect|保護] the [national park|國家公園] and are [dedicated to|致力於] the ____ of [wildlife|野生動物] and its [natural habitat|自然棲息地].',zh:'公園巡護員努力保護國家公園，並致力於野生動物及其自然棲息地的＿＿。',o:['conservation','ritual','behavior','campaign'],oz:['保育','儀式','行為','（宣傳）活動']},
+ {n:3,p:2,u:'U11',ans:'D',q:'[Before|在…之前] [playing|播放] the video for the class, the teacher [checked|檢查] the ____ to see [if|是否] it was [appropriate|適當的] and [related to|與…有關的] the [lesson|課程].',zh:'在播放影片給全班看之前，老師先檢查了＿＿，看看是否適當、是否和課程有關。',o:['predator','evidence','delight','content'],oz:['掠食者','證據','高興','內容']},
+ {n:4,p:2,u:'U14',ans:'B',q:'[Without|沒有] ____ water and [sunlight|陽光], the [plants|植物] in the garden all look [weak|虛弱的] and [unhealthy|不健康的]. [Obviously|顯然], the [owner|主人] does not [take proper care of|好好照顧] them.',zh:'沒有＿＿水分和陽光，花園裡的植物看起來都很虛弱、不健康。顯然，主人沒有好好照顧它們。',o:['influential','adequate','multiple','fantastic'],oz:['有影響力的','足夠的','多個的','極好的']},
+ {n:5,p:2,u:'U12',ans:'C',q:'In this [novel|小說], [different|不同的] flowers ____ the [personalities|個性] of [various|各種的] [characters|角色], [showing|展現] [qualities|特質] [such as|例如] love, [courage|勇氣], and [kindness|善良].',zh:'在這本小說中，不同的花＿＿各個角色的個性，展現出愛、勇氣和善良等特質。',o:['purchase','minimize','symbolize','distract'],oz:['購買','使減到最少','象徵','使分心']},
+ {n:13,p:5,u:'U11',ans:'D',q:'Which [aspect|方面] of [social media|社群媒體] is [introduced|介紹] in this [passage|文章]?',zh:'這篇文章介紹了社群媒體的哪個方面？',o:['The do’s and don’ts.','The facts and myths.','The development.','The pros and cons.'],oz:['該做與不該做的事。','事實與迷思。','發展過程。','優點與缺點。']},
+ {n:14,p:5,u:'U11',ans:'C',q:'What is [mentioned|提到] about the [use|使用] of [social media|社群媒體]?',zh:'關於社群媒體的使用，文章中提到了什麼？',o:['Scrolling prevents people from developing deep relationships.','People using social media lose the ability to do face-to-face interactions.','People may feel pressured to appear happy on the Internet.','Social media is considered useful for meeting new friends.'],oz:['滑貼文會使人無法發展深入的關係。','使用社群媒體的人會失去面對面互動的能力。','人們可能會感到壓力，覺得在網路上必須看起來很快樂。','社群媒體被認為有助於認識新朋友。']},
+];
+const BANK = ['on','shaped','elaborate','from','enslaved','version','medieval'];
+const BANK_ZH = ['在…上；依照','…形狀的','精緻繁複的','從；離','被奴役的','版本','中世紀的'];
+const CLOZE_ANS = {6:'E',7:'F',8:'G',9:'B',10:'C',11:'D',12:'A'};
+// 每段是一組句子：[英文, 中文]
+const CLOZE = [[
+ ['Hats have had many [uses|用途] [beyond|除了…之外] [protection|保護] and [religion|宗教].','除了保護和宗教之外，帽子還有許多用途。'],
+ ['They also [became|成為] a way to show [status|身分地位].','帽子也成為展現身分地位的一種方式。'],
+ ['In [ancient Rome|古羅馬], {6} people [received|得到] a cap [called|被稱為] a pileus when they became [free|自由的].','在古羅馬，＿(6)＿人們獲得自由時，會得到一頂叫做 pileus 的帽子。'],
+ ['[Centuries later|幾個世紀後], [scholars|學者] [adapted|改造] it into a [four-cornered|四個角的] {7}, which [likely|很可能] became the [mortarboard|學士帽] [worn|被穿戴] at [graduations|畢業典禮] today.','幾個世紀後，學者把它改造成四個角的＿(7)＿，它很可能演變成今天畢業典禮上戴的學士帽。'],
+ ['In {8} [Europe|歐洲], hats showed a person’s [place in society|社會地位].','在＿(8)＿歐洲，帽子展現一個人的社會地位。'],
+ ['[Noblewomen|貴族女性] wore [tall|高的], [cone|圓錐]-{9} hats, [while|而] [commoners|平民] wore [simple|簡單的] caps.','貴族女性戴高高的、圓錐＿(9)＿帽子，而平民則戴簡單的帽子。']],[
+ ['By the late 1800s, hats became less about [status|身分地位] and more about [personal style|個人風格].','到了 1800 年代晚期，帽子比較不是用來代表身分地位，而更常用來表現個人風格。'],
+ ['Men wore [top hats|高頂禮帽], [bowlers|圓頂禮帽], and [fedoras|紳士軟呢帽], [while|而] women [chose|選擇] {10} [designs|設計] [piled with|堆滿] [lace|蕾絲], flowers, and sometimes [stuffed birds|鳥類標本].','男士戴高頂禮帽、圓頂禮帽和紳士軟呢帽，女士則選擇＿(10)＿設計，上面堆滿蕾絲、花朵，有時還有鳥類標本。']],[
+ ['Today, [baseball caps|棒球帽] [provide|提供] a way to [show support for|表示支持] a team, a [brand|品牌], or a [favorite|最喜愛的] show.','今天，棒球帽讓人可以表達對球隊、品牌或最愛節目的支持。'],
+ ['Hats are [far|遠的] {11} [finished|完成的] [developing|發展].','帽子＿(11)＿發展完成還很遠。'],
+ ['Some new [designs|設計] have [built-in|內建的] [speakers|喇叭] and AI [assistants|助理] that can play music or answer questions {12} [command|指令].','有些新設計內建喇叭和 AI 助理，可以＿(12)＿指令播放音樂或回答問題。'],
+ ['It [seems|似乎] that hats will [continue|繼續] to change and find new [uses|用途] in the [future|未來].','看來帽子在未來會繼續改變，並找到新的用途。']]];
+const PASSAGE = [[
+ ['For [much of history|歷史上大部分時間], [staying in touch|保持聯絡] [required|需要] [considerable|相當多的] time and [effort|努力].','在歷史上的大部分時間，保持聯絡需要花費相當多的時間和心力。'],
+ ['People wrote letters, made phone calls, or [traveled|遠行] to visit friends and [relatives|親戚] [in person|親自].','人們寫信、打電話，或親自前往拜訪親友。'],
+ ['Letters could take days or [even|甚至] weeks to [arrive|到達], [while|而] [long-distance|長途的] phone calls were sometimes [costly|昂貴的].','信件可能要好幾天、甚至好幾週才會寄到，而長途電話有時很昂貴。'],
+ ['[As a result|因此], people [tended to|傾向於] [communicate|溝通、聯絡] less [frequently|頻繁地] with those who lived [far away|遙遠].','因此，人們往往比較少和住在遠方的人聯絡。'],
+ ['Important news and [personal updates|個人近況] might not [reach|傳到] [distant|遠方的] friends and [relatives|親戚] until much later.','重要消息和個人近況，可能要很久以後才會傳到遠方的親友那裡。']],[
+ ['[Social media|社群媒體] has [transformed|徹底改變] this [situation|情況].','社群媒體徹底改變了這種情況。'],
+ ['Today, people can [exchange|交換] messages, [share|分享] photos, and make video calls [almost|幾乎] [instantly|立即], [regardless of|不論] where they live.','今天，不論住在哪裡，人們幾乎都能立即互傳訊息、分享照片和視訊通話。'],
+ ['Someone who moves to another country can still [keep up with|跟上、得知] the [daily lives|日常生活] of friends and family [through|透過] [posts|貼文] and messages.','搬到另一個國家的人，仍然可以透過貼文和訊息了解親友的日常生活。'],
+ ['[Social media|社群媒體] also makes it [easier|更容易的] for people to [reconnect|重新聯繫] with [former|以前的] [classmates|同學], [coworkers|同事], or friends with whom they have [lost contact|失去聯絡] over the years.','社群媒體也讓人們更容易和以前的同學、同事，或多年來失去聯絡的朋友重新聯繫。']],[
+ ['This change [offers|提供] [several|幾個] [advantages|優點].','這項改變帶來幾個優點。'],
+ ['[Frequent|頻繁的] [communication|溝通] [allows|讓、允許] people to [maintain|維持] [relationships|關係] [despite|儘管] [physical distance|實際距離] or [demanding|繁忙吃力的] [schedules|行程].','儘管相隔遙遠或行程繁忙，頻繁的溝通仍能讓人們維持關係。'],
+ ['[Social media|社群媒體] can also [provide|提供] [emotional support|情感支持] [during|在…期間] [difficult|困難的] times, [allowing|讓] people to [reach|聯絡到] a [wide|廣大的] [network|人際網絡] of friends quickly.','在困難的時候，社群媒體也能提供情感支持，讓人們很快聯絡到許多朋友。']],[
+ ['[However|然而], [online|線上的] [communication|溝通] does not [necessarily|必然地] [lead to|導致、帶來] [deeper|更深的] [relationships|關係].','然而，線上溝通不一定會帶來更深的關係。'],
+ ['People may [simply|只是] [scroll through|滑過] each other’s [posts|貼文] without [engaging in|參與、進行] [meaningful|有意義的] [conversations|對話].','人們可能只是滑過彼此的貼文，沒有進行有意義的對話。'],
+ ['[Moreover|此外], [constantly|不斷地] seeing [carefully selected|精心挑選的] photos and [updates|近況更新] can [create|造成] [unrealistic|不切實際的] [expectations|期待] about other people’s lives.','此外，不斷看到精心挑選的照片和近況，可能讓人對別人的生活產生不切實際的想像。'],
+ ['Some people may even feel [pressure|壓力] to [appear|看起來] happy and [successful|成功的] [online|在網路上], which can make [social media|社群媒體] [stressful|有壓力的] [rather than|而不是] [enjoyable|愉快的].','有些人甚至會感到壓力，覺得在網路上必須看起來快樂又成功，這可能讓社群媒體帶來壓力，而不是樂趣。'],
+ ['[Social media|社群媒體] has made [communication|溝通] faster and more [convenient|方便的], but it cannot [completely|完全地] [replace|取代] the [value|價值] of [face-to-face|面對面的] [interactions|互動].','社群媒體讓溝通更快、更方便，但它無法完全取代面對面互動的價值。']]];
+const FILL_ANS = {1:'long-distance',2:'communicate',3:'transformed',4:'reconnect'};
+const FILL_ZH = {1:'長途的',2:'溝通、聯絡',3:'徹底改變',4:'重新聯繫'};
+const FILL = [
+ ['In the [past|過去], it was [difficult|困難的] for people to [stay in touch|保持聯絡].','過去，人們要保持聯絡很困難。'],
+ ['People had to write letters, [travel|遠行] to visit friends and [relatives|親戚] [in person|親自], or make [costly|昂貴的], {1} phone calls.','人們必須寫信、親自前往拜訪親友，或撥打昂貴的＿(1)＿電話。'],
+ ['[As a result|因此], people [tended to|傾向於] {2} less [frequently|頻繁地] with those who lived [far away|遙遠].','因此，人們往往比較少和住在遠方的人＿(2)＿。'],
+ ['This has been {3} by [social media|社群媒體].','這種情況已經被社群媒體＿(3)＿。'],
+ ['Today, people can [chat|聊天], [share|分享] photos, and make video calls [almost|幾乎] [instantly|立即], [regardless of|不論] where they live.','今天，不論住在哪裡，人們幾乎都能立即聊天、分享照片和視訊通話。'],
+ ['[Social media|社群媒體] also makes it [easier|更容易的] to {4} with [former|以前的] [classmates|同學], [coworkers|同事], or friends they have [lost contact with|與…失去聯絡] over the years.','社群媒體也讓人更容易和以前的同學、同事，或多年來失去聯絡的朋友＿(4)＿。'],
+ ['[Getting in touch|取得聯絡] has never been [easier|更容易的].','取得聯絡從來沒有這麼容易過。']];
+const TRANS = [
+ {n:16,u:'U13',q:'對[許多人|many people]來說，沒有什麼比[手機遊戲|cellphone games]更[有趣|entertaining]，[因此|so]他們[不再|no longer][從事|engage in][傳統的|traditional][休閒活動|pastimes]，[例如|such as][閱讀|reading]或[運動|playing sports]。',pat:'For …, nothing is as … as …, so they no longer … such as … or … .',ref:'For many people, nothing is as entertaining as cellphone games, so they no longer engage in traditional pastimes such as reading or playing sports.'},
+ {n:17,u:'U12',q:'不管你多麼[喜歡|love][垃圾食物|junk food]，你都[必須|have to][避免|avoid][吃太多|eating too much]。（No…）',pat:'No matter how much you …, you have to avoid + V-ing … .',ref:'No matter how much you love junk food, you have to avoid eating too much.'}];
+
+// ---------- 聽力題庫：lines 是 [說話者, 英文, 中文]；Q 是題目問句 ----------
+const LIS = [
+ {n:1,sec:1,p:3,u:'U10',ans:'D',pics:['meadow','toast','car','sneak'],alt:['一對新人牽手走在草地上','一對新人坐著一起喝飲料','新娘坐在車裡，新郎站在車門旁','新郎背對著，新娘在他後面摀著嘴'],o:['','','',''],lines:[
+  ['','The [bride|新娘] [quietly|安靜地] [sneaked up behind|偷偷走到…後面] her [groom|新郎] [while|當…的時候] he was waiting [alone|獨自] [outside|在外面].','新郎獨自在外面等待時，新娘悄悄走到他身後。'],
+  ['','She [tried not to|努力不要] [laugh|笑] as she moved [closer and closer|越來越近].','她越走越近，努力忍住不笑。'],
+  ['','When she [finally|終於] [reached|到達] him, she [gently|輕輕地] [tapped|輕拍] his [shoulder|肩膀].','當她終於走到他身邊時，她輕輕拍了他的肩膀。'],
+  ['','The [groom|新郎] [turned around|轉身] and [jumped in surprise|嚇一跳].','新郎轉過身來，嚇了一跳。'],
+  ['','He laughed with [delight|高興], and the [bride|新娘] smiled [happily|開心地] at her [playful|愛玩的] little [act|舉動].','他高興地笑了，新娘也為自己這個調皮的小舉動開心地微笑。'],
+  ['Q','Which picture shows the [scenario|情境] [described|被描述的]?','哪一張圖片呈現了所描述的情境？']]},
+ {n:2,sec:1,p:3,u:'U12',ans:'AC',chart:1,hide:1,o:['<i>Stranger Things</i> had fewer than two billion views in 91 days.','<i>Dahmer</i> was the only series that did not reach 1 billion views in 91 days.','<i>Squid Game</i> was a more popular series than <i>Squid Game 2</i>.','<i>Wednesday</i> had fewer views than <i>Dahmer</i>.'],oz:['《怪奇物語》在 91 天內的觀看次數不到二十億次。','《達默》是唯一一部 91 天內沒有達到十億次觀看的影集。','《魷魚遊戲》比《魷魚遊戲 2》更受歡迎。','《星期三》的觀看次數比《達默》少。'],lines:[
+  ['Q','Which two of the [following|以下的] are [true|正確的] [according to|根據] the [chart|圖表]?','根據圖表，以下哪兩個敘述是正確的？']]},
+ {n:3,sec:2,p:5,u:'U10',ans:'B',o:['Really? Why would she give it up?','Yeah! I’m so glad she made it!','That’s OK. She can try again.','I know. She’s pretty disappointed.'],oz:['真的嗎？她為什麼要放棄？','對啊！我真高興她做到了！','沒關係。她可以再試一次。','我知道。她相當失望。'],lines:[
+  ['W','Mindy [secured|爭取到] a [position|位置] on the girls’ [basketball team|籃球隊].','Mindy 爭取到女子籃球隊的一個位置。']]},
+ {n:4,sec:2,p:5,u:'U10',ans:'D',o:['I know. He has expensive taste.','Right. He needs to eat healthier food.','Yeah. He plans to eat out more.','Yes. He wants to spend less money.'],oz:['我知道。他喜歡昂貴的東西。','沒錯。他需要吃更健康的食物。','對啊。他打算更常外食。','是的。他想少花一點錢。'],lines:[
+  ['M','Jerry wants to [minimize|使減到最少] his [spending|花費] on [eating out|外食].','Jerry 想把外食的花費減到最少。']]},
+ {n:5,sec:2,p:5,u:'U11',ans:'A',o:['Right. She had difficulty focusing.','Yeah. She just ignored the noise.','I know. She found it actually helpful.','That’s true. She’s used to the noise.'],oz:['沒錯。她很難專心。','對啊。她就是不理會噪音。','我知道。她覺得那其實有幫助。','那是真的。她已經習慣噪音了。'],lines:[
+  ['W','The [construction|施工] [noise|噪音] [distracted|使分心] Emily from her [studies|學業].','施工的噪音讓 Emily 無法專心讀書。']]},
+ {n:6,sec:2,p:5,u:'U13',ans:'B',o:['I know. It’s a dying business.','Right. It has changed and grown.','Yeah. It closed a few years ago.','Yes. It’s still exactly the same.'],oz:['我知道。那是逐漸沒落的事業。','沒錯。它改變了，也成長了。','對啊。它幾年前就關門了。','是的。它還是完全一樣。'],lines:[
+  ['M','The [company|公司] has [evolved into|逐漸發展成] a [global|全球的] [business|企業] in [recent years|近幾年].','這家公司近年來已經發展成一家全球企業。']]},
+ {n:7,sec:3,p:4,u:'U12',ans:'C',o:['He found it online.','He has a similar one.','He bought it years ago.','He got it from his mom.'],oz:['他在網路上找到的。','他有一個類似的。','他好幾年前買的。','他從他媽媽那裡得到的。'],lines:[
+  ['W','This [vase|花瓶] is beautiful! Where did you get it?','這個花瓶好漂亮！你在哪裡買的？'],
+  ['M','I don’t [remember|記得]. I [purchased|購買] it [years ago|好幾年前].','我不記得了。我好幾年前買的。'],
+  ['W','That’s [too bad|可惜]. My mom [would’ve loved|本來會很喜歡] one.','真可惜。我媽媽一定會很喜歡。'],
+  ['M','You should look [online|在網路上]. [Maybe|也許] you’ll find something [similar|類似的].','你應該上網看看。也許會找到類似的。'],
+  ['W','Good idea. I’ll check some [websites|網站] [later|稍後].','好主意。我晚點去看一些網站。'],
+  ['M','I’ll also try to remember the store’s name.','我也會試著想起那家店的名字。'],
+  ['Q','What does the man say about the [vase|花瓶]?','關於花瓶，男子說了什麼？']]},
+ {n:8,sec:3,p:4,u:'U14',ans:'D',o:['Rita spent very little on it.','Rita had her parents pay for it.','Rita opened it for her parents.','Rita invested a lot of money.'],oz:['Rita 在上面花的錢很少。','Rita 讓她的父母付錢。','Rita 為了父母而開店。','Rita 投資了很多錢。'],lines:[
+  ['M','I haven’t seen Rita [in a while|有一段時間]. Where has she been?','我有一陣子沒看到 Rita 了。她去哪裡了？'],
+  ['W','Where else? She’s always at her [café|咖啡店] [these days|最近].','還會在哪裡？她最近總是待在她的咖啡店。'],
+  ['M','Wow! She’s really [taking this new business seriously|認真看待這份新事業].','哇！她真的很認真看待這份新事業。'],
+  ['W','She [has to|必須]. She put a [substantial|大量的] [amount|數量] of her own [savings|存款] into it.','她必須這樣。她把自己一大筆存款投進去了。'],
+  ['M','Really? I [thought|以為] her parents [paid for|付錢] everything.','真的嗎？我以為全部都是她父母出錢。'],
+  ['W','No. They [decided|決定] not to help her [this time|這一次].','沒有。他們這次決定不幫她。'],
+  ['Q','What does the woman say about Rita’s [café|咖啡店]?','關於 Rita 的咖啡店，女子說了什麼？']]},
+ {n:9,sec:3,p:4,u:'U10',ans:'A',o:['It’s not very strong.','It’s full of books.','It has little space.','It’s very heavy.'],oz:['它不太堅固。','它放滿了書。','它的空間很小。','它非常重。'],lines:[
+  ['W','I don’t think you should put any more books on that [shelf|書架].','我覺得你不應該再把書放到那個書架上。'],
+  ['M','Why not? There’s still a lot of [empty|空的] [space|空間].','為什麼？那裡還有很多空位。'],
+  ['W','The [shelf|書架] just doesn’t look that [sturdy|堅固的] to me.','我覺得那個書架看起來沒那麼堅固。'],
+  ['M','You [might be right|可能是對的]. What should we do then?','你可能說得對。那我們該怎麼辦？'],
+  ['W','Maybe we should [move|搬移] the [heavier|比較重的] books [somewhere else|別的地方].','也許我們應該把比較重的書搬到別的地方。'],
+  ['M','Good idea. Let’s do that [just to be safe|為了保險起見].','好主意。為了保險起見，就這麼做吧。'],
+  ['Q','What might be TRUE about the [shelf|書架]?','關於書架，哪一項可能是正確的？']]},
+];
+const YULE = [
+ ['','The Yule Cat is a [frightening|可怕的] [creature|生物] from [Icelandic|冰島的] Christmas [folklore|民間傳說].','耶誕貓是冰島耶誕民間傳說中一種可怕的生物。'],
+ ['','[According to|根據] the story, this [huge|巨大的] cat [sneaks around|偷偷四處走動] [during|在…期間] the Christmas [season|季節], [looking for|尋找] people who haven’t [received|收到] new clothes.','根據故事，這隻巨大的貓會在耶誕季節偷偷四處走動，尋找沒有收到新衣服的人。'],
+ ['','The Yule Cat [is said to|據說] eat those who don’t get something new to [wear|穿].','據說耶誕貓會吃掉沒有新東西可穿的人。'],
+ ['','The story was [traditionally|傳統上] [used to|被用來] [encourage|鼓勵] people to [finish|完成] their work before Christmas, with new [clothing|衣服] as a [reward|獎勵].','傳統上，這個故事是用來鼓勵人們在耶誕節前完成工作，並以新衣服作為獎勵。'],
+ ['','The cat is often [described as|被描述為] [enormous|巨大的], with [sharp|尖銳的] teeth and [glowing|發光的] eyes.','這隻貓常被描述為體型巨大，有尖銳的牙齒和發光的眼睛。'],
+ ['','Today, the Yule Cat [remains|仍然是] a [popular|受歡迎的] part of [Icelandic|冰島的] Christmas [traditions|傳統] and [adds|增添] a [creepy|令人毛骨悚然的] [element|元素] to the [holiday|節日].','今天，耶誕貓仍是冰島耶誕傳統中受歡迎的一部分，並為這個節日增添了一點毛骨悚然的元素。']];
+const LIS4 = [
+ {n:10,p:3,ans:'B',q:'What is the [main topic|主題] of the [passage|短文]?',zh:'這篇短文的主題是什麼？',o:['A story about an extinct species.','A character from Icelandic folklore.','An extraordinary Christmas tradition.','An Icelandic Christmas practice.'],oz:['一個關於絕種物種的故事。','冰島民間傳說中的一個角色。','一項非凡的耶誕傳統。','冰島耶誕節的一種習俗。']},
+ {n:11,p:3,ans:'C',q:'Which of the [following|以下的] [statements|敘述] is NOT [true|正確的] about the Yule Cat [according to|根據] the [passage|短文]?',zh:'根據短文，以下關於耶誕貓的敘述，哪一項「不」正確？',o:['It is said to eat people who don’t receive new clothes.','It gives the holiday season a scary touch for Icelanders.','It steals new clothing from people.','Its tale was used to motivate people to complete their tasks before Christmas.'],oz:['據說牠會吃掉沒有收到新衣服的人。','牠為冰島人的節日增添一點恐怖的感覺。','牠會偷走人們的新衣服。','牠的故事被用來激勵人們在耶誕節前完成工作。']},
+ {n:12,p:3,ans:'D',q:'Which of the [following|以下的] is NOT a [feature|特徵] of the Yule Cat?',zh:'以下哪一項「不是」耶誕貓的特徵？',o:['Pointed teeth.','A huge size.','Brightly shining eyes.','Extra-long claws.'],oz:['尖尖的牙齒。','巨大的體型。','明亮發光的眼睛。','特別長的爪子。']},
+];
+const CHART = [['Dahmer',1.03],['Squid Game 2',1.38],['Wednesday',1.71],['Stranger Things',1.8],['Squid Game',2.2]];
+const LALL = [...LIS, ...LIS4];
+
+// ---------- 畫面 ----------
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const L = 'ABCDEFG', KEY = 'eng_2026_12_wk4';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HINT = new URLSearchParams(location.search).get('hint') !== 'off'; // 網址加 ?hint=off 就是無提示版
+document.body.classList.toggle('nohint', !HINT);
+const words = t => t.replace(/\[([^|\]]+)\|([^\]]+)\]/g, (_,w,z)=>`<span class="w" data-z="${z}">${w}</span>`);
+const bar = (u,names) => `<div class="hb" data-u="${u}">${names.map((x,i)=>`<button type="button" data-lv="${i+1}">提示 ${i+1}：${x}</button>`).join('')}<span role="status"></span></div>`;
+const sens = (ss,f=x=>x) => ss.map(([t,z])=>`<span class="sen">${f(words(t))} <button type="button" class="tr hidden" aria-label="翻譯這一句">譯</button><span class="szh zh hidden">${z}</span></span>`).join(' ');
+const OPT3 = ['單字中文','整句翻譯','選項中文'];
+const mcHTML = m => `<div class="card en" id="q${m.n}" data-unit="${m.n}">${bar(m.n,OPT3)}<p class="q" id="t${m.n}"><b>${m.n}.</b><span>${words(m.q)} <span class="unit">${m.n<13?`(${m.u})`:'(5%)'}</span></span></p><div class="szh zh one hidden">${m.zh}</div>
+ <div class="opts ${m.n===14?'one':''}" role="radiogroup" aria-labelledby="t${m.n}">${m.o.map((o,i)=>`<label class="opt" data-l="${L[i]}"><input type="radio" name="q${m.n}" value="${L[i]}"><span>(${L[i]})</span><span>${o}<span class="zh oz hidden">${m.oz[i]}</span></span></label>`).join('')}</div><div class="res"></div></div>`;
+// 聽力畫面：語音檔在 audio/，原文按「提示 1」才會出現
+const audio = (u,t) => `<div class="aud" data-a="${u}"><b>${t}</b><audio controls preload="none" src="audio/${u}.mp3"></audio><button type="button" class="slow" aria-pressed="false">慢速</button></div>`;
+const script = ls => `<div class="scr hidden">${ls.map(([w,t,z])=>`<span class="ln">${w?`<span class="sp">${w}:</span>`:''}${sens([[t,z]])}</span>`).join('')}</div>`;
+const lopts = m => `<div class="opts ${m.pics?'pics':m.n===2||m.n===11?'one':''}" role="${m.ans.length>1?'group':'radiogroup'}" aria-label="聽力第 ${m.n} 題選項">${m.o.map((o,i)=>`<label class="opt" data-l="${L[i]}"><input type="${m.ans.length>1?'checkbox':'radio'}" name="qL${m.n}" value="${L[i]}"><span>(${L[i]})</span>${m.pics?`<img src="img/${m.pics[i]}.jpg" alt="${m.alt[i]}">`:`<span>${m.hide?`<span class="lsn">聽語音</span><span class="ot hidden">${o}</span>`:o}<span class="zh oz hidden">${m.oz[i]}</span></span>`}</label>`).join('')}</div><div class="res"></div>`;
+const chart = `<figure class="chart"><figcaption>Most Watched Netflix TV Shows</figcaption>${CHART.map(([k,v])=>`<div><span>${k}</span><span><i style="width:${v/2.2*78}%"></i>${v}</span></div>`).join('')}<small>Billion views in the first 91 days of release</small></figure>`;
+const lisHTML = m => `<div class="card en" id="qL${m.n}" data-unit="L${m.n}">${audio('L'+m.n,m.n+'.')}${bar('L'+m.n,m.pics?['看原文＋單字','整句翻譯']:['看原文＋單字','整句翻譯','選項中文'])}${script(m.lines)}${m.chart?chart:''}${lopts(m)}</div>`;
+[1,2,3].forEach(k=>$('#l'+k).innerHTML = LIS.filter(m=>m.sec===k).map(lisHTML).join(''));
+$('#l4').innerHTML = `<div class="card en" data-unit="LP">${audio('LP','10–12.')}${bar('LP',['看原文＋單字','整句翻譯'])}${script(YULE)}</div>` + LIS4.map(m=>`<div class="card en" id="qL${m.n}" data-unit="L${m.n}">${bar('L'+m.n,OPT3)}<p class="q"><b>${m.n}.</b><span>${words(m.q)}</span></p><div class="szh zh one hidden">${m.zh}</div>${lopts(m)}</div>`).join('');
+$('#vocab').innerHTML = MC.filter(m=>m.n<13).map(mcHTML).join('');
+$('#bank').innerHTML = BANK.map((w,i)=>`<span data-l="${L[i]}">(${L[i]}) ${w}<span class="zh oz hidden">${BANK_ZH[i]}</span></span>`).join('');
+const sel = t => t.replace(/\{(\d+)\}/g,(_,n)=>`<span class="num">(${n})</span> <select class="blank" name="q${n}" aria-label="第 ${n} 題"><option value="">？</option>${BANK.map((w,i)=>`<option value="${L[i]}">(${L[i]}) ${w}</option>`).join('')}</select><span class="fix"></span>`);
+$('#cloze').innerHTML = CLOZE.map((p,i)=>`<p>${sens(p,sel)}${i===2?' <span class="unit">(U13)</span>':''}</p>`).join('');
+$('#cloze').parentNode.dataset.unit = 'cloze'; $('#cloze').parentNode.insertAdjacentHTML('afterbegin', bar('cloze',OPT3));
+$('#passage').dataset.unit = 'passage';
+$('#passage').innerHTML = bar('passage',OPT3.slice(0,2)) + PASSAGE.map((p,i)=>`<p>${sens(p)}${i===3?' <span class="unit">(U11)</span>':''}</p>`).join('');
+const inp = t => t.replace(/\{(\d)\}/g,(_,n)=>`<span class="num">(${n})</span> <input class="blank" name="q15_${n}" aria-label="第 15 題第 ${n} 格" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="fix"></span><span class="zh oz hidden">（${FILL_ZH[n]}）</span>`);
+$('#reading').innerHTML = MC.filter(m=>m.n>=13).map(mcHTML).join('') + `<div class="card en" id="q15" data-unit="15">${bar(15,['單字中文','整句翻譯','空格中文'])}<p class="q"><b>15.</b><span>${words('The following [paragraph|段落] [summarizes|摘要說明] the [shift|轉變] from [traditional|傳統的] [mail|郵件] to [social media|社群媒體]. Please [fill in the blanks|填空] with words [found|被找到] in the [passage|文章].')} <span class="unit">(8%)</span></span></p>
+ <p style="margin:0">${sens(FILL,inp)}</p></div>`;
+$('#trans').innerHTML = TRANS.map(t=>`<div class="card" id="q${t.n}" data-unit="${t.n}">${bar(t.n,['單字英文','英文句型'])}<p class="q" id="t${t.n}"><b>${t.n}.</b><span>${words(t.q)} <span class="unit">(${t.u})</span></span></p><div class="szh zh one hidden">${t.pat}</div><textarea class="en" name="q${t.n}" aria-labelledby="t${t.n}" autocomplete="off" spellcheck="false"></textarea><div class="ref en hidden"></div></div>`).join('');
+
+// ---------- 作答與暫存 ----------
+const NAMES = [...LALL.map(m=>'qL'+m.n), ...[1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(n=>'q'+n),'q15_1','q15_2','q15_3','q15_4','q16','q17'];
+const label = k => k.startsWith('qL') ? '聽力 '+k.slice(2) : '閱讀 '+rlabel(k);
+const rlabel = k => k.startsWith('q15_') ? `15(${k.slice(4)})` : k.slice(1);
+const val = k => { if($(`input[type=checkbox][name=${k}]`)) return $$(`[name=${k}]:checked`).map(x=>x.value).join(''); const r = $(`input[type=radio][name=${k}]`); return r ? ($(`[name=${k}]:checked`)?.value || '') : $(`[name=${k}]`).value.trim(); };
+let S = {a:{}, stu:'', done:false, self:{}, h:{}};
+try{ S = Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}) }catch(e){}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)) }catch(e){} };
+$('#stu').value = S.stu;
+NAMES.forEach(k=>{ const v = S.a[k]; if(!v) return; if($(`input[type=checkbox][name=${k}]`)){ [...v].forEach(x=>$(`[name=${k}][value=${x}]`).checked=true); return; } const r = $(`input[type=radio][name=${k}][value="${v}"]`); if(r) r.checked = true; else $(`[name=${k}]`).value = v; });
+let armed = false;
+function sync(){
+  NAMES.forEach(k=>S.a[k]=val(k)); S.stu = $('#stu').value.trim(); save();
+  const n = NAMES.filter(k=>S.a[k]).length;
+  $('#count').textContent = S.done ? '已交卷' : `已作答 ${n} / ${NAMES.length}`;
+  $('#bar i').style.width = n/NAMES.length*100+'%';
+  if(!S.done) $$('[name=qL2]').forEach(x=>x.disabled = !x.checked && S.a.qL2.length>=2);
+  const used = Object.keys(CLOZE_ANS).map(n=>S.a['q'+n]);
+  $$('#bank span').forEach(s=>s.classList.toggle('used', used.includes(s.dataset.l)));
+}
+$('#main').addEventListener('input', e=>{ if(e.target.dataset.self) return; armed=false; $('#warn').textContent=''; $('#submit').textContent='交卷'; sync(); });
+$('#submit').onclick = ()=>{
+  sync();
+  const miss = NAMES.filter(k=>!S.a[k]);
+  if(miss.length && !armed){ armed = true; $('#warn').textContent = `還沒作答：${miss.map(label).join('、')}`; $('#submit').textContent = '仍要交卷'; return; }
+  S.done = true; save(); grade(); $('#result').scrollIntoView(); $('#result').focus({preventScroll:true});
+};
+
+// ---------- 提示：依序解鎖，只計算真正翻開的次數；交卷後再看不列入 ----------
+let H = S.h; // H[單元] = {lv:已開到第幾階段, w:[點過的單字], s:[看過的句子], o:看過選項}
+const UNITS = ['L1','L2','L3','L4','L5','L6','L7','L8','L9','LP','L10','L11','L12',1,2,3,4,5,'cloze','passage',13,14,15,16,17].map(String);
+const UNAME = {cloze:'6–12 文意選填',passage:'閱讀文章',LP:'聽力 10–12 短文'};
+const uname = u => UNAME[u] || (u[0]==='L' ? '聽力 '+u.slice(1) : '閱讀 '+u);
+UNAME.cloze = '閱讀 '+UNAME.cloze;
+const hu = u => H[u] || (H[u] = {lv:0,w:[],s:[],o:0,t:0,p:0});
+const box = u => $(`[data-unit="${u}"]`);
+const add = (arr,i) => { if(!arr.includes(i)) arr.push(i); };
+function paint(u){
+  const h = H[u] || {lv:0,w:[],s:[],o:0}, c = box(u);
+  c.querySelectorAll('.hb button').forEach(b=>{ const n=+b.dataset.lv; b.setAttribute('aria-disabled', n>h.lv+1); b.setAttribute('aria-pressed', n<=h.lv); });
+  const multi = c.querySelectorAll('.tr').length>1, open1 = h.lv>=1 || S.done;
+  c.querySelectorAll('.scr,.ot').forEach(x=>x.classList.toggle('hidden',!open1)); c.querySelectorAll('.lsn').forEach(x=>x.classList.toggle('hidden',open1));
+  c.querySelector('.hb span').textContent = h.lv===1 ? '👆 點黃色的字，就會出現'+(+u>=16?'英文':'中文') : h.lv>=2 && multi ? '👆 按句尾的「譯」，就會出現整句中文' : '';
+  c.querySelectorAll('.w').forEach((w,i)=>{ const on=h.lv>=1, op=on&&h.w.includes(i);
+    w.classList.toggle('on',on); w.classList.toggle('open',op);
+    if(on){ w.tabIndex=0; w.setAttribute('role','button'); w.setAttribute('aria-expanded',op); }
+    let z=w.querySelector('.zh'); if(op&&!z){ z=document.createElement('i'); z.className='zh'; z.textContent=w.dataset.z; w.append(z); } });
+  c.querySelectorAll('.tr').forEach((b,i)=>{ b.classList.toggle('hidden',h.lv<2); b.nextElementSibling.classList.toggle('hidden',!h.s.includes(i)); if(!multi) b.classList.add('hidden'); });
+  c.querySelector('.szh.one')?.classList.toggle('hidden',!h.s.length);
+  c.querySelectorAll('.oz').forEach(o=>o.classList.toggle('hidden',!h.o));
+}
+function openWord(w){ const c=w.closest('[data-unit]'), u=c.dataset.unit; add(hu(u).w,[...c.querySelectorAll('.w')].indexOf(w)); if(!S.done) save(); paint(u); }
+$('#main').addEventListener('click', e=>{
+  const c = e.target.closest('[data-unit]'); if(!c) return; const u = c.dataset.unit;
+  const b = e.target.closest('.hb button'), t = e.target.closest('.tr'), w = e.target.closest('.w.on');
+  if(b){ const h=hu(u), n=+b.dataset.lv; if(n>h.lv+1){ c.querySelector('.hb span').textContent = `請先按「提示 ${h.lv+1}」`; return; } h.lv=Math.max(h.lv,n); if(n===1 && c.querySelector('.scr')) h.t=1; if(n===2 && (c.querySelector('.szh.one') || c.querySelectorAll('.tr').length===1)) add(h.s,0); if(n===3) h.o=1; }
+  else if(t) add(hu(u).s,[...c.querySelectorAll('.tr')].indexOf(t));
+  else if(w) return openWord(w); else return;
+  if(!S.done) save(); paint(u);
+});
+$('#main').addEventListener('keydown', e=>{ if((e.key==='Enter'||e.key===' ') && e.target.matches('.w.on')){ e.preventDefault(); openWord(e.target); } });
+function hintReport(){
+  const T = {w:0,s:0,o:0,t:0,p:0}, rows = [];
+  UNITS.forEach(u=>{ const h=S.h[u]; if(!h) return; T.p+=h.p||0; if(!(h.w.length+h.s.length+h.o+(h.t||0))) return; T.t+=h.t||0;
+    T.w+=h.w.length; T.s+=h.s.length; T.o+=h.o;
+    const ws=[...box(u).querySelectorAll('.w')], names=[...new Set(h.w.map(i=>ws[i].firstChild.data))];
+    rows.push(`<tr><td>${uname(u)}</td><td>${h.t?'有':'–'}</td><td>${h.w.length||'–'}</td><td>${h.s.length||'–'}</td><td>${h.o?'有':'–'}</td><td>${names.map(esc).join('、')||'–'}</td></tr>`); });
+  const n = T.w+T.s+T.o+T.t, pl = `<p class="hsum">聽力播放：共 ${T.p} 次</p>`;
+  if(!n) return pl + (HINT ? '<p class="hsum">提示使用：0 次</p>' : '');
+  return pl + `<p class="hsum">提示使用：共 ${n} 次（聽力原文 ${T.t}、單字 ${T.w}、整句 ${T.s}、選項 ${T.o}）</p><div class="scroll"><table id="hints"><tr><th>題目</th><th>原文</th><th>單字</th><th>整句</th><th>選項</th><th>查了哪些字</th></tr>${rows.join('')}</table></div>`;
+}
+UNITS.forEach(paint);
+// 播放次數（從頭播放才算一次）、慢速、一次只播一段
+$$('.aud').forEach(d=>{ const a=d.querySelector('audio'), b=d.querySelector('.slow'), u=d.dataset.a;
+  a.addEventListener('play',()=>{ $$('audio').forEach(x=>x!==a&&x.pause()); if(a.currentTime<.5 && !S.done){ const h=hu(u); h.p=(h.p||0)+1; save(); } });
+  b.onclick = ()=>{ const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); a.defaultPlaybackRate=a.playbackRate=on?.75:1; };
+});
+
+// ---------- 批改 ----------
+const norm = s => s.toLowerCase().replace(/[‐‑–—\-\s]+/g,'-').replace(/^[-.,]+|[-.,]+$/g,'');
+function grade(){
+  document.body.classList.add('graded'); H = JSON.parse(JSON.stringify(S.h));
+  const sc = {v:0,c:0,r:0,l1:0,l2:0,l3:0,l4:0};
+  LALL.forEach(m=>{
+    const a = S.a['qL'+m.n], hit = [...a].filter(x=>m.ans.includes(x)).length, ok = a===m.ans, c = $('#qL'+m.n);
+    sc['l'+(m.sec||4)] += hit*m.p;
+    c.querySelectorAll('.opt').forEach(o=>{ const l=o.dataset.l; o.classList.toggle('good',m.ans.includes(l)); o.classList.toggle('bad',a.includes(l)&&!m.ans.includes(l)); });
+    const r = c.querySelector('.res'), f = x=>[...x].map(y=>`(${y})`).join(''); r.className = 'res '+(ok?'good':'bad');
+    r.textContent = ok ? `✓ 答對，+${hit*m.p} 分` : `✗ ${a?`你選 ${f(a)}`:'未作答'}，正確答案 ${f(m.ans)}${hit?`，+${hit*m.p} 分`:''}`;
+  });
+  UNITS.forEach(paint);
+  MC.forEach(m=>{
+    const a = S.a['q'+m.n], ok = a===m.ans, box = $('#q'+m.n);
+    if(ok) sc[m.n<13?'v':'r'] += m.p;
+    box.querySelectorAll('.opt').forEach(o=>{ o.classList.toggle('good',o.dataset.l===m.ans); o.classList.toggle('bad',!ok&&o.dataset.l===a); });
+    const r = box.querySelector('.res'); r.className = 'res '+(ok?'good':'bad');
+    r.textContent = ok ? `✓ 答對，+${m.p} 分` : `✗ ${a?`你選 (${a})`:'未作答'}，正確答案 (${m.ans})`;
+  });
+  const mark = (el,ok,fix)=>{ el.classList.add(ok?'good':'bad'); el.nextElementSibling.textContent = ok ? ' ✓' : ` ✗ ${fix}`; };
+  for(const n in CLOZE_ANS){ const ok = S.a['q'+n]===CLOZE_ANS[n]; if(ok) sc.c+=2; mark($(`[name=q${n}]`),ok,`(${CLOZE_ANS[n]}) ${BANK[L.indexOf(CLOZE_ANS[n])]}`); }
+  for(const n in FILL_ANS){ const ok = norm(S.a['q15_'+n])===FILL_ANS[n]; if(ok) sc.r+=2; mark($(`[name=q15_${n}]`),ok,FILL_ANS[n]); }
+  TRANS.forEach(t=>{ const r = $(`#q${t.n} .ref`); r.classList.remove('hidden');
+    r.innerHTML = `<b>參考答案</b><br>${t.ref}<label>對照後評分 <select data-self="${t.n}"><option value="">未評</option>${[0,.5,1,1.5,2,2.5,3,3.5,4].map(x=>`<option>${x}</option>`).join('')}</select> / 4 分</label>`;
+    const s = r.querySelector('select'); s.value = S.self[t.n] ?? ''; s.onchange = ()=>{ S.self[t.n]=s.value; save(); report(sc); }; });
+  $$('main .card input, main .card textarea, .blank, #stu').forEach(e=>e.disabled = true);
+  $('#end').classList.add('hidden'); report(sc); sync();
+}
+function report(sc){
+  const all = TRANS.every(t=>S.self[t.n]!==undefined && S.self[t.n]!==''), tr = TRANS.reduce((a,t)=>a+Number(S.self[t.n]||0),0), auto = sc.l1+sc.l2+sc.l3+sc.l4+sc.v+sc.c+sc.r;
+  $('#result').innerHTML = `<h2>${S.stu?esc(S.stu)+'的':''}成績</h2><div class="total">${all?auto+tr:auto} <small>/ ${all?100:92} 分${all?'':'（不含中譯英）'}</small></div>
+  <table><tr><th>聽力測驗</th><th>${sc.l1+sc.l2+sc.l3+sc.l4} / 50</th></tr><tr><td>一、看圖辨義</td><td>${sc.l1} / 9</td></tr><tr><td>二、對答</td><td>${sc.l2} / 20</td></tr><tr><td>三、簡短對話</td><td>${sc.l3} / 12</td></tr><tr><td>四、短文聽解</td><td>${sc.l4} / 9</td></tr><tr><th>閱讀理解</th><th></th></tr><tr><td>一、詞彙</td><td>${sc.v} / 10</td></tr><tr><td>二、文意選填</td><td>${sc.c} / 14</td></tr><tr><td>三、閱讀測驗</td><td>${sc.r} / 18</td></tr><tr><td>四、中譯英${all?'':'：請到第 16、17 題對照參考答案評分'}</td><td>${all?tr+' / 8':'待評分'}</td></tr></table>${hintReport()}
+  <div class="acts"><button class="btn" id="print">列印／存成 PDF</button><button class="btn ghost" id="again">清除答案，重新作答</button></div>`;
+  $('#result').classList.remove('hidden');
+  $('#print').onclick = ()=>print();
+  $('#again').onclick = ()=>{ S = {a:{},stu:S.stu,done:false,self:{},h:{}}; save(); history.scrollRestoration='manual'; location.reload(); };
+}
+sync(); if(S.done) grade();
+</script>
+</body>
+</html>
